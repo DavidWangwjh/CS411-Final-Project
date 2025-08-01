@@ -1,9 +1,26 @@
-# CS411 Academicworld Dashboard
-
-## Title
-Name of your application.
+# Research Explorer Portal
 ## Purpose
-What is the application scenario? Who are the target users? What are the objectives?
+### Application Scenario  
+A **Research Explorer Portal** that helps incoming graduate students and visiting scholars explore the faculty and research profile of a selected university. Through a unified dashboard connected to MySQL, MongoDB, and Neo4j, users can:  
+- Select a school  
+- Browse and filter its professors
+- Analyze publication trends
+- Explore co-authorship networks
+- Compare research overlap with other institutions
+- Bookmark favorite faculty for later reference
+
+### Target Users  
+- **Incoming graduate students** looking to identify potential advisors
+- **Visiting professors** seeking teaching or collaboration opportunities
+
+### Objectives  
+- **Faculty Discovery:** List and filter all professors at the selected school by name, position, and research interests  
+- **Publication Insights:** Show publication volume over time  
+- **Keyword Analytics:** Display a dynamic keyword cloud that represents the top research topics
+- **Collaboration Network:** Given a professor’s name, list and rank the top 10 co-authors
+- **School Comparison:** Identify and rank "most related" universities by shared keywords
+- **Personalization:** Allow users to favorite faculty profiles and view a list of favorited faculty
+
 ## Demo
 Give the link to your video demo. Read the video demo section below to understand what contents are expected in your demo.
 ## Installation
