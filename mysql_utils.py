@@ -11,6 +11,67 @@ def get_connection():
         database="academicworld"
     )
 
+def create_publication_trends_view():
+    """Create the publication trends view"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # Create the view for publication trends
+        cursor.execute("""
+            CREATE OR REPLACE VIEW pubs_by_year_per_school AS
+            SELECT
+                f.university_id,
+                p.year AS publication_year,
+                COUNT(DISTINCT p.ID) AS publication_count
+            FROM publication p
+            JOIN faculty_publication fp ON p.ID = fp.publication_Id
+            JOIN faculty f ON fp.faculty_Id = f.id
+            WHERE p.year IS NOT NULL
+            GROUP BY f.university_id, p.year
+        """)
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"Error creating publication trends view: {e}")
+        return False
+
+def get_publication_trends_by_school(university_name):
+    """Get publication trends for a specific school"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Get school ID first
+        cursor.execute("SELECT id FROM university WHERE name = %s", [university_name])
+        school_result = cursor.fetchone()
+        
+        if not school_result:
+            return []
+        
+        school_id = school_result['id']
+        
+        # Get publication trends
+        cursor.execute("""
+            SELECT
+                publication_year,
+                publication_count
+            FROM pubs_by_year_per_school
+            WHERE university_id = %s
+            ORDER BY publication_year
+        """, [school_id])
+        
+        trends = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return trends
+    except Exception as e:
+        print(f"Error getting publication trends: {e}")
+        return []
+
 def get_faculty_by_university(university_name, name_filter=None, position_filter=None, research_filter=None):
     """Get faculty from the selected university with optional filters"""
     try:

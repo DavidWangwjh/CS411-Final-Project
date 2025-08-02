@@ -9,7 +9,7 @@ from widget5 import create_widget5
 from widget6 import create_widget6
 
 # Import MySQL utilities
-from mysql_utils import get_schools, get_recently_searched_schools, update_recently_searched, test_connection
+from mysql_utils import get_schools, get_recently_searched_schools, update_recently_searched, test_connection, create_publication_trends_view
 
 app = Dash()
 
@@ -25,6 +25,9 @@ def get_schools_from_db():
 
 # Get school options (database or fallback)
 school_options = get_schools_from_db()
+
+# Create publication trends view
+create_publication_trends_view()
 
 app.layout = html.Div([
     html.H1("Research Explorer", style={'textAlign': 'center', 'color': '#2c3e50', 'marginBottom': '30px'}),
@@ -82,10 +85,8 @@ def handle_school_selection(selected_school):
     """Handle school selection and update recently searched"""
     if selected_school:
         try:
-            print(f"School selected: {selected_school}")  # Debug print
             # Update the recently searched for this school
             update_recently_searched(selected_school)
-            print(f"Updated recently searched for school name: {selected_school}")
         except Exception as e:
             print(f"Error updating recently searched: {e}")
     
