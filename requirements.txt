@@ -1,0 +1,6 @@
+dash
+pandas
+pymongo
+mysql-connector-python
+neo4j
+plotly
