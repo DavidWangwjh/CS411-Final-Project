@@ -11,6 +11,69 @@ def get_connection():
         database="academicworld"
     )
 
+def get_faculty_by_university(university_name, name_filter=None, position_filter=None, research_filter=None):
+    """Get faculty from the selected university with optional filters"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Query to get faculty from the selected university
+        query = """
+            SELECT 
+                f.name,
+                f.position,
+                f.research_interest,
+                f.email,
+                f.phone
+            FROM faculty f
+            JOIN university u ON f.university_id = u.id
+            WHERE u.name = %s
+        """
+        params = [university_name]
+        
+        if name_filter:
+            query += " AND f.name LIKE %s"
+            params.append(f"%{name_filter}%")
+        
+        if position_filter:
+            query += " AND f.position LIKE %s"
+            params.append(f"%{position_filter}%")
+        
+        if research_filter:
+            query += " AND f.research_interest LIKE %s"
+            params.append(f"%{research_filter}%")
+        
+        query += " ORDER BY f.name"
+        
+        cursor.execute(query, params)
+        faculty = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return faculty
+    except Exception as e:
+        print(f"Error getting faculty: {e}")
+        return []
+
+def get_faculty_positions_by_university(university_name):
+    """Get unique faculty positions for the selected university"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT DISTINCT f.position
+            FROM faculty f
+            JOIN university u ON f.university_id = u.id
+            WHERE u.name = %s
+            ORDER BY f.position
+        """, [university_name])
+        positions = [row[0] for row in cursor.fetchall()]
+        cursor.close()
+        conn.close()
+        return positions
+    except Exception as e:
+        print(f"Error getting faculty positions: {e}")
+        return []
+
 def get_schools():
     """Get all schools from database"""
     try:
