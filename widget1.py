@@ -15,7 +15,7 @@ def create_widget1():
                     id='faculty-name-filter',
                     type='text',
                     placeholder='Enter faculty name...',
-                    style={'width': '95%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
+                    style={'width': '97%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
                 )
             ], style={'marginBottom': '15px'}),
             
@@ -38,7 +38,7 @@ def create_widget1():
                     id='faculty-research-filter',
                     type='text',
                     placeholder='Enter research interest...',
-                    style={'width': '95%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
+                    style={'width': '97%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
                 )
             ], style={'marginBottom': '15px'}),
             
@@ -95,19 +95,49 @@ def update_faculty_list(name_filter, position_filter, research_filter, clear_cli
     # Create faculty cards
     faculty_cards = []
     for faculty in faculty_list:
-        card = html.Div([
-            html.H4(faculty['name'], style={'color': '#2c3e50', 'marginBottom': '8px', 'fontSize': '16px'}),
-            html.P(f"Position: {faculty['position']}", style={'color': '#34495e', 'marginBottom': '5px', 'fontSize': '14px'}),
-            html.P(f"Research: {faculty['research_interest']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}),
-            html.P(f"Email: {faculty['email']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}),
-            html.P(f"Phone: {faculty['phone']}", style={'color': '#7f8c8d', 'marginBottom': '0px', 'fontSize': '14px'})
-        ], style={
+        # Build card content dynamically based on available data
+        card_content = []
+        
+        # Always show name
+        card_content.append(html.H4(faculty['name'], style={'color': '#2c3e50', 'marginBottom': '8px', 'fontSize': '16px'}))
+        
+        # Add faculty photo if available
+        if faculty.get('photo_url') and faculty['photo_url'].strip():
+            card_content.append(html.Img(
+                src=faculty['photo_url'],
+                style={
+                    'width': '100px',
+                    'height': '100px',
+                    'borderRadius': '50%',
+                    'objectFit': 'cover',
+                    'marginBottom': '5px',
+                    'border': '2px solid #e0e0e0'
+                },
+                alt=f"Photo of {faculty['name']}"
+            ))
+        
+        # Conditionally add other attributes if they have values
+        if faculty.get('position') and faculty['position'].strip():
+            card_content.append(html.P(f"Position: {faculty['position']}", style={'color': '#34495e', 'marginBottom': '5px', 'fontSize': '14px'}))
+        
+        if faculty.get('research_interest') and faculty['research_interest'].strip():
+            card_content.append(html.P(f"Research: {faculty['research_interest']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}))
+        
+        if faculty.get('email') and faculty['email'].strip():
+            card_content.append(html.P(f"Email: {faculty['email']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}))
+        
+        if faculty.get('phone') and faculty['phone'].strip():
+            # Set marginBottom to 0 for the last element
+            card_content.append(html.P(f"Phone: {faculty['phone']}", style={'color': '#7f8c8d', 'marginBottom': '0px', 'fontSize': '14px'}))
+        
+        card = html.Div(card_content, style={
             'backgroundColor': 'white',
             'padding': '15px',
             'marginBottom': '10px',
             'borderRadius': '8px',
             'border': '1px solid #e0e0e0',
-            'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'
+            'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
+            'textAlign': 'center'
         })
         faculty_cards.append(card)
     

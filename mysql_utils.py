@@ -11,6 +11,45 @@ def get_connection():
         database="academicworld"
     )
 
+def get_keyword_analytics_by_school(university_name, limit=50):
+    """Get keyword analytics for a specific school"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Get school ID first
+        cursor.execute("SELECT id FROM university WHERE name = %s", [university_name])
+        school_result = cursor.fetchone()
+        
+        if not school_result:
+            return []
+        
+        school_id = school_result['id']
+        
+        # Get keyword analytics - count publications by keyword for the school
+        cursor.execute("""
+            SELECT 
+                k.name AS keyword,
+                COUNT(DISTINCT p.ID) AS publication_count
+            FROM keyword k
+            JOIN publication_keyword pk ON k.id = pk.keyword_id
+            JOIN publication p ON pk.publication_id = p.ID
+            JOIN faculty_publication fp ON p.ID = fp.publication_Id
+            JOIN faculty f ON fp.faculty_Id = f.id
+            WHERE f.university_id = %s
+            GROUP BY k.id, k.name
+            ORDER BY publication_count DESC
+            LIMIT %s
+        """, [school_id, limit])
+        
+        keywords = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return keywords
+    except Exception as e:
+        print(f"Error getting keyword analytics: {e}")
+        return []
+
 def create_publication_trends_view():
     """Create the publication trends view"""
     try:
@@ -85,7 +124,8 @@ def get_faculty_by_university(university_name, name_filter=None, position_filter
                 f.position,
                 f.research_interest,
                 f.email,
-                f.phone
+                f.phone,
+                f.photo_url
             FROM faculty f
             JOIN university u ON f.university_id = u.id
             WHERE u.name = %s

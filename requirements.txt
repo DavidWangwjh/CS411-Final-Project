@@ -4,3 +4,4 @@ pymongo
 mysql-connector-python
 neo4j
 plotly
+wordcloud
