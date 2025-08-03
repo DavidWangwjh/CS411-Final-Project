@@ -24,7 +24,7 @@ def create_widget1():
                 html.Label("Filter by Position:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
                 dcc.Dropdown(
                     id='faculty-position-filter',
-                    options=[{'label': 'All Positions', 'value': ''}],
+                    options=[],
                     value='',
                     placeholder='Select position...',
                     style={'width': '100%'}
@@ -67,10 +67,9 @@ def create_widget1():
     [Input('faculty-name-filter', 'value'),
      Input('faculty-position-filter', 'value'),
      Input('faculty-research-filter', 'value'),
-     Input('clear-faculty-filters', 'n_clicks'),
      Input('school-selector', 'value')]
 )
-def update_faculty_list(name_filter, position_filter, research_filter, clear_clicks, selected_school):
+def update_faculty_list(name_filter, position_filter, research_filter, selected_school):
     """Update faculty list based on filters and selected school"""
     if not selected_school:
         return html.Div(
@@ -162,7 +161,7 @@ def clear_faculty_filters(n_clicks):
 def update_position_options(selected_school):
     """Update position dropdown options based on selected school"""
     if not selected_school:
-        return [{'label': 'All Positions', 'value': ''}]
+        return []
     
     positions = get_faculty_positions_by_university(selected_school)
-    return [{'label': 'All Positions', 'value': ''}] + [{'label': pos, 'value': pos} for pos in positions]
+    return [{'label': pos, 'value': pos} for pos in positions]

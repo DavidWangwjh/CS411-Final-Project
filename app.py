@@ -11,6 +11,9 @@ from widget6 import create_widget6
 # Import MySQL utilities
 from mysql_utils import get_schools, get_recently_searched_schools, update_recently_searched, test_connection, create_publication_trends_view
 
+# Import Neo4j utilities
+from neo4j_utils import test_connection as test_neo4j_connection
+
 app = Dash()
 
 # Get schools from database
@@ -34,8 +37,10 @@ app.layout = html.Div([
     
     # Database connection status
     html.Div([
-        html.P(f"Database Status: {'Connected' if test_connection() else 'Not Connected'}", 
-               style={'textAlign': 'center', 'color': '#27ae60' if test_connection() else '#e74c3c', 'marginBottom': '10px'})
+        html.P(f"MySQL Status: {'Connected' if test_connection() else 'Not Connected'}", 
+               style={'textAlign': 'center', 'color': '#27ae60' if test_connection() else '#e74c3c', 'marginBottom': '5px'}),
+        html.P(f"Neo4j Status: {'Connected' if test_neo4j_connection() else 'Not Connected'}", 
+               style={'textAlign': 'center', 'color': '#27ae60' if test_neo4j_connection() else '#e74c3c', 'marginBottom': '10px'})
     ]),
     
     # School selector and recently searched
@@ -129,4 +134,4 @@ def handle_school_selection(selected_school):
         return html.Div('Error loading recently searched schools', style={'color': 'red'}), selected_school
 
 if __name__ == '__main__':
-    app.run(port=8001,debug=True)
+    app.run(port=8002,debug=True)
