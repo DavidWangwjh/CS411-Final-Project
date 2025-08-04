@@ -9,12 +9,12 @@ from widget5 import create_widget5
 from widget6 import create_widget6
 
 # Import MySQL utilities
-from mysql_utils import get_schools, get_recently_searched_schools, update_recently_searched, test_connection, create_publication_trends_view
+from mysql_utils import get_schools, get_recently_searched_schools, update_recently_searched, test_connection, create_publication_trends_view, create_peer_school_procedures
 
 # Import Neo4j utilities
 from neo4j_utils import test_connection as test_neo4j_connection
 
-app = Dash()
+app = Dash(__name__, suppress_callback_exceptions=True)
 
 # Get schools from database
 def get_schools_from_db():
@@ -29,8 +29,9 @@ def get_schools_from_db():
 # Get school options (database or fallback)
 school_options = get_schools_from_db()
 
-# Create publication trends view
+# Create publication trends view and peer school procedures
 create_publication_trends_view()
+create_peer_school_procedures()
 
 app.layout = html.Div([
     html.H1("Research Explorer", style={'textAlign': 'center', 'color': '#2c3e50', 'marginBottom': '30px'}),
@@ -63,32 +64,25 @@ app.layout = html.Div([
         ], style={'marginLeft': '20px'})
     ], style={'display': 'flex', 'padding': '20px', 'marginBottom': '20px'}),
     
-    # Widgets grid - 2, 1, 3 layout
+    # Widgets grid - 3-1-2 layout
     html.Div([
-        # Row 1: 2 widgets
+        # Row 1 - 3 widgets
         html.Div([
             html.Div(create_widget1(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'}),
+            html.Div(create_widget6(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'}),
             html.Div(create_widget2(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'})
-        ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(2, 1fr)', 'gap': '20px', 'marginBottom': '20px'}),
+        ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(3, 1fr)', 'gap': '20px', 'marginBottom': '20px'}),
         
-        # Row 2: 1 widget centered
+        # Row 2 - 1 widget (centered)
         html.Div([
-            html.Div(create_widget3(), style={
-                'padding': '15px',
-                'backgroundColor': 'white',
-                'borderRadius': '8px',
-                'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
-                'width': '100%',
-                'margin': '0 auto'
-            })
-        ], style={'display': 'flex', 'justifyContent': 'center', 'marginBottom': '20px'}),
+            html.Div(create_widget3(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)', 'width': '100%', 'margin': '0 auto'})
+        ], style={'marginBottom': '20px'}),
         
-        # Row 3: 3 widgets
+        # Row 3 - 2 widgets
         html.Div([
             html.Div(create_widget4(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'}),
-            html.Div(create_widget5(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'}),
-            html.Div(create_widget6(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'})
-        ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(3, 1fr)', 'gap': '20px'})
+            html.Div(create_widget5(), style={'padding': '15px', 'backgroundColor': 'white', 'borderRadius': '8px', 'boxShadow': '0 2px 4px rgba(0,0,0,0.1)'})
+        ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(2, 1fr)', 'gap': '20px'})
     ], style={'padding': '20px'})
 ])
 
@@ -134,4 +128,4 @@ def handle_school_selection(selected_school):
         return html.Div('Error loading recently searched schools', style={'color': 'red'}), selected_school
 
 if __name__ == '__main__':
-    app.run(port=8002,debug=True)
+    app.run(port=8000,debug=True)

@@ -95,14 +95,19 @@ def update_collaboration_network(selected_professor):
                 alt=f"Photo of {collab['faculty_name']}"
             ))
         
+        # Conditionally add institute affiliation if available
+        if collab.get('institute_name') and collab['institute_name'].strip():
+            card_content.append(html.P(f"School: {collab['institute_name']}", 
+                                    style={'color': '#34495e', 'fontSize': '14px'}))
+            
         # Conditionally add position if available
         if collab.get('faculty_position') and collab['faculty_position'].strip():
             card_content.append(html.P(f"Position: {collab['faculty_position']}", 
-                                    style={'color': '#34495e', 'marginBottom': '5px', 'fontSize': '14px'}))
+                                    style={'color': '#34495e', 'fontSize': '14px'}))
         
         # Always show collaboration count
         card_content.append(html.P(f"Collaborations: {collab['collaboration_count']} publications", 
-                                 style={'color': '#7f8c8d', 'margin': '0px', 'fontSize': '14px'}))
+                                 style={'color': '#7f8c8d', 'fontSize': '14px'}))
         
         card = html.Div(card_content, style={
             'backgroundColor': 'white',

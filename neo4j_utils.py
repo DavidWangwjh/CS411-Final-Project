@@ -24,11 +24,13 @@ def get_collaboration_network(professor_name, limit=10):
             result = session.run("""
                 MATCH (f:FACULTY {name: $name})-[:PUBLISH]->(pub:PUBLICATION)<-[:PUBLISH]-(collab:FACULTY)
                 WHERE collab.name <> $name
+                OPTIONAL MATCH (collab)-[:AFFILIATION_WITH]->(i:INSTITUTE)
                 RETURN 
                     collab.id AS faculty_id,
                     collab.name AS faculty_name,
                     collab.position AS faculty_position,
                     collab.photoUrl AS faculty_photo_url,
+                    i.name AS institute_name,
                     COUNT(pub) AS collaboration_count
                 ORDER BY collaboration_count DESC
                 LIMIT $limit
@@ -41,6 +43,7 @@ def get_collaboration_network(professor_name, limit=10):
                     'faculty_name': record['faculty_name'],
                     'faculty_position': record['faculty_position'],
                     'faculty_photo_url': record['faculty_photo_url'],
+                    'institute_name': record['institute_name'],
                     'collaboration_count': record['collaboration_count']
                 })
             

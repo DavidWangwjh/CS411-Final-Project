@@ -32,7 +32,7 @@ def get_keyword_analytics_by_school(university_name, limit=50):
                 k.name AS keyword,
                 COUNT(DISTINCT p.ID) AS publication_count
             FROM keyword k
-            JOIN publication_keyword pk ON k.id = pk.keyword_id
+            JOIN Publication_Keyword pk ON k.id = pk.keyword_id
             JOIN publication p ON pk.publication_id = p.ID
             JOIN faculty_publication fp ON p.ID = fp.publication_Id
             JOIN faculty f ON fp.faculty_Id = f.id
@@ -243,3 +243,79 @@ def test_connection():
     except Exception as e:
         print(f"Database connection error: {e}")
         return False
+
+def create_peer_school_procedures():
+    """Create stored procedures for peer school analysis"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        # 1) Drop existing
+        cursor.execute("DROP PROCEDURE IF EXISTS get_peer_schools_by_faculty_kw;")
+
+        # 2) Create new procedure
+        cursor.execute("""
+        CREATE PROCEDURE get_peer_schools_by_faculty_kw(IN in_school_id INT)
+        BEGIN
+          SELECT 
+            u.id,
+            u.name,
+            COUNT(DISTINCT fk.keyword_id) AS score
+          FROM faculty f
+          JOIN faculty_keyword fk 
+            ON f.id = fk.faculty_id
+          JOIN faculty_keyword fk2 
+            ON fk.keyword_id = fk2.keyword_id
+          JOIN faculty f2 
+            ON fk2.faculty_id = f2.id
+          JOIN university u 
+            ON f2.university_id = u.id
+          WHERE f.university_id = in_school_id
+            AND u.id <> in_school_id
+          GROUP BY u.id, u.name
+          ORDER BY score DESC
+          LIMIT 10;
+        END;
+        """)
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        print("Peer school procedure created successfully")
+        return True
+
+    except Exception as e:
+        print(f"Error creating peer school procedures: {e}")
+        return False
+
+
+def get_peer_schools_by_faculty_keywords(school_name):
+    """Get peer schools based on faculty keyword overlap using stored procedure"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        # 1) Resolve the ID
+        cursor.execute("SELECT id FROM university WHERE name = %s", (school_name,))
+        row = cursor.fetchone()
+        if not row:
+            return []
+        school_id = row['id']
+
+        # 2) Call the procedure
+        cursor.callproc('get_peer_schools_by_faculty_kw', (school_id,))
+
+        # 3) Fetch the result set
+        #    mysql-connector-python requires iterating stored_results()
+        results = []
+        for result in cursor.stored_results():
+            results.extend(result.fetchall())
+
+        cursor.close()
+        conn.close()
+        return results
+
+    except Exception as e:
+        print(f"Error getting peer schools by faculty keywords: {e}")
+        return []
+
