@@ -120,12 +120,14 @@ def get_faculty_by_university(university_name, name_filter=None, position_filter
         # Query to get faculty from the selected university
         query = """
             SELECT 
+                f.id,
                 f.name,
                 f.position,
                 f.research_interest,
                 f.email,
                 f.phone,
-                f.photo_url
+                f.photo_url,
+                f.favorite
             FROM faculty f
             JOIN university u ON f.university_id = u.id
             WHERE u.name = %s
@@ -317,5 +319,86 @@ def get_peer_schools_by_faculty_keywords(school_name):
 
     except Exception as e:
         print(f"Error getting peer schools by faculty keywords: {e}")
+        return []
+
+def toggle_faculty_favorite(faculty_id):
+    """Directly toggle faculty favorite status without fetching current state"""
+    print(f"Widget1: toggle_faculty_favorite called - faculty_id: {faculty_id}")
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # Directly toggle the favorite status using SQL NOT
+        cursor.execute("""
+            UPDATE faculty 
+            SET favorite = NOT favorite 
+            WHERE id = %s
+        """, (faculty_id,))
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"Error toggling faculty favorite: {e}")
+        return False
+
+def ensure_favorite_column_exists():
+    """Ensure the favorite column exists in the faculty table"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # Check if favorite column exists
+        cursor.execute("""
+            SELECT COLUMN_NAME 
+            FROM INFORMATION_SCHEMA.COLUMNS 
+            WHERE TABLE_SCHEMA = 'academicworld' 
+            AND TABLE_NAME = 'faculty' 
+            AND COLUMN_NAME = 'favorite'
+        """)
+        
+        if not cursor.fetchone():
+            # Add favorite column if it doesn't exist
+            cursor.execute("""
+                ALTER TABLE faculty 
+                ADD COLUMN favorite BOOLEAN DEFAULT FALSE
+            """)
+            print("Added favorite column to faculty table")
+        else:
+            print("Favorite column already exists")
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"Error ensuring favorite column exists: {e}")
+        return False
+
+def get_all_favorite_faculty():
+    """Get all favorite faculty regardless of university"""
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+        
+        query = """
+        SELECT f.id, f.name, f.position, f.research_interest, f.email, f.phone, 
+               f.photo_url, f.favorite, u.name as university_name
+        FROM faculty f
+        JOIN university u ON f.university_id = u.id
+        WHERE f.favorite = TRUE
+        ORDER BY f.name
+        """
+        
+        cursor.execute(query)
+        results = cursor.fetchall()
+        
+        cursor.close()
+        connection.close()
+        
+        return results
+    except Exception as e:
+        print(f"Error getting all favorite faculty: {e}")
         return []
 

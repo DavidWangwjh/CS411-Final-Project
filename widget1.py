@@ -1,75 +1,142 @@
-from dash import html, dcc, Input, Output, callback
-from mysql_utils import get_faculty_by_university, get_faculty_positions_by_university
+from dash import html, dcc, Input, Output, callback, State, callback_context, no_update, ALL
+from mysql_utils import get_faculty_by_university, get_faculty_positions_by_university, toggle_faculty_favorite
+from faculty_card import create_faculty_card
+import json
 
 def create_widget1():
-    """Widget 1: Faculty Explorer"""
+    """Widget 1: Faculty Discovery/Explorer"""
     return html.Div([
-        html.H3("Faculty Explorer", style={'textAlign': 'center', 'color': '#34495e', 'marginBottom': '20px'}),
+        html.H3("Faculty Discovery", style={'textAlign': 'center', 'color': '#34495e', 'marginBottom': '20px'}),
         
-        # Filter controls
+        # Filter toggle button and filters container
         html.Div([
-            # Name filter
-            html.Div([
-                html.Label("Filter by Name:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
-                dcc.Input(
-                    id='faculty-name-filter',
-                    type='text',
-                    placeholder='Enter faculty name...',
-                    style={'width': '97%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
-                )
-            ], style={'marginBottom': '15px'}),
-            
-            # Position filter
-            html.Div([
-                html.Label("Filter by Position:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
-                dcc.Dropdown(
-                    id='faculty-position-filter',
-                    options=[],
-                    value='',
-                    placeholder='Select position...',
-                    style={'width': '100%'}
-                )
-            ], style={'marginBottom': '15px'}),
-            
-            # Research interest filter
-            html.Div([
-                html.Label("Filter by Research Interest:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
-                dcc.Input(
-                    id='faculty-research-filter',
-                    type='text',
-                    placeholder='Enter research interest...',
-                    style={'width': '97%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
-                )
-            ], style={'marginBottom': '15px'}),
-            
-            # Clear filters button
+            # Filter toggle button (top right)
             html.Button(
-                'Clear Filters',
-                id='clear-faculty-filters',
+                "🔍 Filters",
+                id='filter-toggle-btn',
                 style={
-                    'backgroundColor': '#e74c3c',
+                    'position': 'absolute',
+                    'top': '-50px',
+                    'right': '5px',
+                    'backgroundColor': '#3498db',
                     'color': 'white',
                     'border': 'none',
-                    'padding': '8px 16px',
+                    'padding': '8px 12px',
                     'borderRadius': '4px',
                     'cursor': 'pointer',
-                    'width': '100%'
+                    'fontSize': '12px'
                 }
-            )
-        ], style={'marginBottom': '20px', 'padding': '15px', 'backgroundColor': '#f8f9fa', 'borderRadius': '8px'}),
+            ),
+            
+            # Filters container (initially hidden)
+            html.Div(id='filters-container', style={
+                'display': 'none',
+                'marginBottom': '15px',
+                'padding': '15px',
+                'backgroundColor': '#f8f9fa',
+                'borderRadius': '8px',
+                'border': '1px solid #e9ecef'
+            }, children=[
+                html.Div([
+                    # Name filter
+                    html.Div([
+                        html.Label("Name:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
+                        dcc.Input(
+                            id='faculty-name-filter',
+                            type='text',
+                            placeholder='Filter by name...',
+                            style={'width': '95%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
+                        )
+                    ], style={'marginBottom': '10px'}),
+                    
+                    # Position filter
+                    html.Div([
+                        html.Label("Position:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
+                        dcc.Dropdown(
+                            id='faculty-position-filter',
+                            placeholder='Select position...',
+                            style={'width': '100%'}
+                        )
+                    ], style={'marginBottom': '10px'}),
+                    
+                    # Research interest filter
+                    html.Div([
+                        html.Label("Research Interest:", style={'fontWeight': 'bold', 'marginBottom': '5px'}),
+                        dcc.Input(
+                            id='faculty-research-filter',
+                            type='text',
+                            placeholder='Filter by research interest...',
+                            style={'width': '95%', 'padding': '8px', 'border': '1px solid #ddd', 'borderRadius': '4px'}
+                        )
+                    ], style={'marginBottom': '10px'}),
+                    
+                    # Clear filters button
+                    html.Button(
+                        "Clear Filters",
+                        id='clear-faculty-filters',
+                        style={
+                            'backgroundColor': '#e74c3c',
+                            'color': 'white',
+                            'border': 'none',
+                            'padding': '8px 16px',
+                            'borderRadius': '4px',
+                            'cursor': 'pointer',
+                            'fontSize': '12px'
+                        }
+                    )
+                ])
+            ])
+        ], style={'position': 'relative'}),
         
-        # Faculty list container
-        html.Div(id='faculty-list-container', style={'maxHeight': '400px', 'overflowY': 'auto'})
-    ])
+        # Faculty list container - now flex with auto overflow
+        html.Div(id='faculty-list-container', style={
+            'flex': '1',
+            'overflowY': 'auto',
+            'minHeight': '0'
+        })
+    ], style={'height': '100%', 'display': 'flex', 'flexDirection': 'column'})
 
 @callback(
-    Output('faculty-list-container', 'children'),
+    Output('filters-container', 'style'),
+    Input('filter-toggle-btn', 'n_clicks'),
+    State('filters-container', 'style'),
+    prevent_initial_call=True
+)
+def toggle_filters(n_clicks, current_style):
+    """Toggle the visibility of filters"""
+    if not n_clicks:
+        return no_update
+    
+    if current_style is None:
+        current_style = {}
+    
+    # Toggle display
+    if current_style.get('display') == 'none':
+        current_style['display'] = 'block'
+    else:
+        current_style['display'] = 'none'
+    
+    # Ensure other styles are preserved
+    current_style.update({
+        'marginBottom': '15px',
+        'padding': '15px',
+        'backgroundColor': '#f8f9fa',
+        'borderRadius': '8px',
+        'border': '1px solid #e9ecef'
+    })
+    
+    return current_style
+
+@callback(
+    Output('faculty-list-container', 'children', allow_duplicate=True),
     [Input('faculty-name-filter', 'value'),
      Input('faculty-position-filter', 'value'),
      Input('faculty-research-filter', 'value'),
-     Input('school-selector', 'value')]
+     Input('school-selector', 'value')],
+    prevent_initial_call=True
 )
 def update_faculty_list(name_filter, position_filter, research_filter, selected_school):
+    print(f"Widget1: update_faculty_list called - name_filter: {name_filter}, position_filter: {position_filter}, research_filter: {research_filter}, selected_school: {selected_school}")
     """Update faculty list based on filters and selected school"""
     if not selected_school:
         return html.Div(
@@ -90,54 +157,11 @@ def update_faculty_list(name_filter, position_filter, research_filter, selected_
             "No faculty found matching the criteria.",
             style={'textAlign': 'center', 'color': '#7f8c8d', 'fontStyle': 'italic', 'padding': '20px'}
         )
-    
-    # Create faculty cards
+    print(f"Widget1: update_faculty_list called - faculty_list: {faculty_list[0]}")
+    # Create faculty cards using the reusable component
     faculty_cards = []
     for faculty in faculty_list:
-        # Build card content dynamically based on available data
-        card_content = []
-        
-        # Always show name
-        card_content.append(html.H4(faculty['name'], style={'color': '#2c3e50', 'marginBottom': '8px', 'fontSize': '16px'}))
-        
-        # Add faculty photo if available
-        if faculty.get('photo_url') and faculty['photo_url'].strip():
-            card_content.append(html.Img(
-                src=faculty['photo_url'],
-                style={
-                    'width': '100px',
-                    'height': '100px',
-                    'borderRadius': '50%',
-                    'objectFit': 'cover',
-                    'marginBottom': '5px',
-                    'border': '2px solid #e0e0e0'
-                },
-                alt=f"Photo of {faculty['name']}"
-            ))
-        
-        # Conditionally add other attributes if they have values
-        if faculty.get('position') and faculty['position'].strip():
-            card_content.append(html.P(f"Position: {faculty['position']}", style={'color': '#34495e', 'marginBottom': '5px', 'fontSize': '14px'}))
-        
-        if faculty.get('research_interest') and faculty['research_interest'].strip():
-            card_content.append(html.P(f"Research: {faculty['research_interest']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}))
-        
-        if faculty.get('email') and faculty['email'].strip():
-            card_content.append(html.P(f"Email: {faculty['email']}", style={'color': '#7f8c8d', 'marginBottom': '5px', 'fontSize': '14px'}))
-        
-        if faculty.get('phone') and faculty['phone'].strip():
-            # Set marginBottom to 0 for the last element
-            card_content.append(html.P(f"Phone: {faculty['phone']}", style={'color': '#7f8c8d', 'marginBottom': '0px', 'fontSize': '14px'}))
-        
-        card = html.Div(card_content, style={
-            'backgroundColor': 'white',
-            'padding': '15px',
-            'marginBottom': '10px',
-            'borderRadius': '8px',
-            'border': '1px solid #e0e0e0',
-            'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
-            'textAlign': 'center'
-        })
+        card = create_faculty_card(faculty=faculty, widget='widget1')
         faculty_cards.append(card)
     
     return html.Div(faculty_cards)

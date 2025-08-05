@@ -1,5 +1,6 @@
 from dash import html, dcc, Input, Output, callback
 from neo4j_utils import get_collaboration_network, get_faculty_names_by_school
+from faculty_card import create_faculty_card
 
 def create_widget2():
     """Widget 2: Faculty Collaboration"""
@@ -15,11 +16,15 @@ def create_widget2():
                 placeholder='Select a professor...',
                 style={'width': '100%', 'marginBottom': '15px'}
             )
-        ], style={'marginBottom': '20px'}),
+        ]),
         
-        # Collaboration network display
-        html.Div(id='collaboration-network', style={'maxHeight': '600px', 'overflowY': 'auto'})
-    ])
+        # Collaboration network display - now flex with auto overflow
+        html.Div(id='collaboration-network', style={
+            'flex': '1',
+            'overflowY': 'auto',
+            'minHeight': '0'
+        })
+    ], style={'height': '100%', 'display': 'flex', 'flexDirection': 'column'})
 
 @callback(
     Output('professor-selector', 'options'),
@@ -35,9 +40,10 @@ def update_professor_options(selected_school):
 
 @callback(
     Output('collaboration-network', 'children'),
-    Input('professor-selector', 'value')
+    [Input('professor-selector', 'value'),
+     Input('school-selector', 'value')]
 )
-def update_collaboration_network(selected_professor):
+def update_collaboration_network(selected_professor, selected_school):
     """Update collaboration network based on selected professor"""
     if not selected_professor:
         return html.Div(
@@ -56,68 +62,28 @@ def update_collaboration_network(selected_professor):
                    style={'color': '#7f8c8d', 'fontStyle': 'italic'})
         ], style={'textAlign': 'center', 'padding': '20px'})
     
-    # Create collaboration cards
+    # Create collaboration cards using the reusable component
     collaboration_cards = []
     for i, collab in enumerate(collaborations, 1):
-        # Build card content dynamically based on available data
-        card_content = []
+        # Convert collaboration data to faculty format
+        faculty_data = {
+            'id': collab['faculty_id'],
+            'name': collab['faculty_name'],
+            'position': collab.get('faculty_position', ''),
+            'research_interest': '',  # Not available in collaboration data
+            'email': '',  # Not available in collaboration data
+            'phone': '',  # Not available in collaboration data
+            'photo_url': collab.get('faculty_photo_url', ''),
+            'collaboration_count': collab['collaboration_count'],
+            'institute_name': collab.get('institute_name', '')
+        }
         
-        # Ranking badge and name
-        card_content.append(html.Div([
-            html.Span(f"#{i}", style={
-                'backgroundColor': '#3498db',
-                'color': 'white',
-                'padding': '4px 8px',
-                'borderRadius': '50%',
-                'fontSize': '12px',
-                'fontWeight': 'bold',
-                'marginRight': '10px'
-            }),
-            html.Span(collab['faculty_name'], style={
-                'fontWeight': 'bold',
-                'fontSize': '16px',
-                'color': '#2c3e50'
-            })
-        ], style={'display': 'flex', 'alignItems': 'center', 'marginBottom': '8px'}))
-        
-        # Add collaborator photo if available
-        if collab.get('faculty_photo_url') and collab['faculty_photo_url'].strip():
-            card_content.append(html.Img(
-                src=collab['faculty_photo_url'],
-                style={
-                    'width': '100px',
-                    'height': '100px',
-                    'borderRadius': '50%',
-                    'objectFit': 'cover',
-                    'marginBottom': '5px',
-                    'border': '2px solid #e0e0e0'
-                },
-                alt=f"Photo of {collab['faculty_name']}"
-            ))
-        
-        # Conditionally add institute affiliation if available
-        if collab.get('institute_name') and collab['institute_name'].strip():
-            card_content.append(html.P(f"School: {collab['institute_name']}", 
-                                    style={'color': '#34495e', 'fontSize': '14px'}))
-            
-        # Conditionally add position if available
-        if collab.get('faculty_position') and collab['faculty_position'].strip():
-            card_content.append(html.P(f"Position: {collab['faculty_position']}", 
-                                    style={'color': '#34495e', 'fontSize': '14px'}))
-        
-        # Always show collaboration count
-        card_content.append(html.P(f"Collaborations: {collab['collaboration_count']} publications", 
-                                 style={'color': '#7f8c8d', 'fontSize': '14px'}))
-        
-        card = html.Div(card_content, style={
-            'backgroundColor': 'white',
-            'padding': '15px',
-            'marginBottom': '10px',
-            'borderRadius': '8px',
-            'border': '1px solid #e0e0e0',
-            'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
-            'textAlign': 'center'
-        })
+        card = create_faculty_card(
+            faculty=faculty_data,
+            rank=i,
+            widget='widget2',
+            show_favorite=False
+        )
         collaboration_cards.append(card)
     
     return html.Div([
