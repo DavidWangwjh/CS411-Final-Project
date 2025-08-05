@@ -1,5 +1,6 @@
 from dash import html, dcc, Input, Output, callback
 from neo4j_utils import get_collaboration_network, get_faculty_names_by_school
+from mysql_utils import get_faculty_favorite_status
 from faculty_card import create_faculty_card
 
 def create_widget2():
@@ -66,8 +67,13 @@ def update_collaboration_network(selected_professor, selected_school):
     collaboration_cards = []
     for i, collab in enumerate(collaborations, 1):
         # Convert collaboration data to faculty format
+        faculty_id = collab['faculty_id']
+        # Remove 'f' prefix from Neo4j faculty ID to match MySQL IDs
+        if isinstance(faculty_id, str) and faculty_id.startswith('f'):
+            faculty_id = int(faculty_id[1:])
+        favorite_status = get_faculty_favorite_status(faculty_id)
         faculty_data = {
-            'id': collab['faculty_id'],
+            'id': faculty_id,
             'name': collab['faculty_name'],
             'position': collab.get('faculty_position', ''),
             'research_interest': '',  # Not available in collaboration data
@@ -75,14 +81,14 @@ def update_collaboration_network(selected_professor, selected_school):
             'phone': '',  # Not available in collaboration data
             'photo_url': collab.get('faculty_photo_url', ''),
             'collaboration_count': collab['collaboration_count'],
-            'institute_name': collab.get('institute_name', '')
+            'institute_name': collab.get('institute_name', ''),
+            'favorite': favorite_status
         }
         
         card = create_faculty_card(
             faculty=faculty_data,
             rank=i,
-            widget='widget2',
-            show_favorite=False
+            widget='widget2'
         )
         collaboration_cards.append(card)
     

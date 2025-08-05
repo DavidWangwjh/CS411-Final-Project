@@ -18,7 +18,7 @@ def create_widget1():
                     'position': 'absolute',
                     'top': '-50px',
                     'right': '5px',
-                    'backgroundColor': '#3498db',
+                    'backgroundColor': '#54b8fb',
                     'color': 'white',
                     'border': 'none',
                     'padding': '8px 12px',
@@ -33,7 +33,7 @@ def create_widget1():
                 'display': 'none',
                 'marginBottom': '15px',
                 'padding': '15px',
-                'backgroundColor': '#f8f9fa',
+                'backgroundColor': 'white',
                 'borderRadius': '8px',
                 'border': '1px solid #e9ecef'
             }, children=[
@@ -116,11 +116,11 @@ def toggle_filters(n_clicks, current_style):
     else:
         current_style['display'] = 'none'
     
-    # Ensure other styles are preserved
+    # Ensure other styles are preserved, including white background
     current_style.update({
         'marginBottom': '15px',
         'padding': '15px',
-        'backgroundColor': '#f8f9fa',
+        'backgroundColor': 'white',
         'borderRadius': '8px',
         'border': '1px solid #e9ecef'
     })
@@ -136,7 +136,6 @@ def toggle_filters(n_clicks, current_style):
     prevent_initial_call=True
 )
 def update_faculty_list(name_filter, position_filter, research_filter, selected_school):
-    print(f"Widget1: update_faculty_list called - name_filter: {name_filter}, position_filter: {position_filter}, research_filter: {research_filter}, selected_school: {selected_school}")
     """Update faculty list based on filters and selected school"""
     if not selected_school:
         return html.Div(
@@ -157,7 +156,6 @@ def update_faculty_list(name_filter, position_filter, research_filter, selected_
             "No faculty found matching the criteria.",
             style={'textAlign': 'center', 'color': '#7f8c8d', 'fontStyle': 'italic', 'padding': '20px'}
         )
-    print(f"Widget1: update_faculty_list called - faculty_list: {faculty_list[0]}")
     # Create faculty cards using the reusable component
     faculty_cards = []
     for faculty in faculty_list:

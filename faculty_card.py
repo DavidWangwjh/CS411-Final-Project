@@ -1,6 +1,6 @@
 from dash import html
 
-def create_faculty_card(faculty, custom_styles=None, rank=None, widget=None, show_favorite=True):
+def create_faculty_card(faculty, custom_styles=None, rank=None, widget=None):
     """
     Create a reusable faculty card component
     
@@ -56,7 +56,7 @@ def create_faculty_card(faculty, custom_styles=None, rank=None, widget=None, sho
 
     # Add institute affiliation for collaboration cards
     if faculty.get('institute_name'):
-        card_content.append(html.P(f"School: {faculty['institute_name']}", style=text_style))
+        card_content.append(html.P(f"University: {faculty['institute_name']}", style=text_style))
     
     if faculty.get('position') and faculty['position'].strip():
         card_content.append(html.P(f"Position: {faculty['position']}", style=text_style))
@@ -79,30 +79,34 @@ def create_faculty_card(faculty, custom_styles=None, rank=None, widget=None, sho
     if faculty.get('collaboration_count'):
         card_content.append(html.P(f"Collaborations: {faculty['collaboration_count']}",style=contact_style))
     
+    # Add keyword score for widget3 faculty analysis
+    if faculty.get('keyword_score'):
+        card_content.append(html.P(f"Keyword Score: {faculty['keyword_score']:.2f}", style=contact_style))
+    
     # Add favorite button to the main content
-    if show_favorite:
-        button_id = {'type': 'fav-btn', 'faculty_id': faculty['id'], 'widget': widget}
+    button_id = {'type': 'fav-btn', 'faculty_id': faculty['id'], 'widget': widget}
 
-        card_content.append(
-            html.Button(
-                '★' if faculty.get('favorite') else '☆',
-                id=button_id,
-                n_clicks=0,
-                style={
-                'position': 'absolute',
-                'top': '10px',
-                'right': '10px',
-                'backgroundColor': 'transparent',
-                'border': 'none',
-                'fontSize': '20px',
-                'cursor': 'pointer',
-                'zIndex': '10',
-                'padding': '5px',
-                'minWidth': '30px',
-                'minHeight': '30px'
-                }
-            )
+    card_content.append(
+        html.Button(
+            '★' if faculty.get('favorite') else '☆',
+            id=button_id,
+            n_clicks=0,
+            style={
+            'position': 'absolute',
+            'top': '10px',
+            'right': '10px',
+            'backgroundColor': 'transparent',
+            'border': 'none',
+            'fontSize': '20px',
+            'cursor': 'pointer',
+            'zIndex': '10',
+            'padding': '5px',
+            'minWidth': '30px',
+            'minHeight': '30px',
+            'color': '#FFD700'  # Yellow color for the star
+            }
         )
+    )
     
     # Add ranking badge if provided
     if rank is not None:

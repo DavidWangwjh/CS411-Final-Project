@@ -11,45 +11,6 @@ def get_connection():
         database="academicworld"
     )
 
-def get_keyword_analytics_by_school(university_name, limit=50):
-    """Get keyword analytics for a specific school"""
-    try:
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
-        
-        # Get school ID first
-        cursor.execute("SELECT id FROM university WHERE name = %s", [university_name])
-        school_result = cursor.fetchone()
-        
-        if not school_result:
-            return []
-        
-        school_id = school_result['id']
-        
-        # Get keyword analytics - count publications by keyword for the school
-        cursor.execute("""
-            SELECT 
-                k.name AS keyword,
-                COUNT(DISTINCT p.ID) AS publication_count
-            FROM keyword k
-            JOIN Publication_Keyword pk ON k.id = pk.keyword_id
-            JOIN publication p ON pk.publication_id = p.ID
-            JOIN faculty_publication fp ON p.ID = fp.publication_Id
-            JOIN faculty f ON fp.faculty_Id = f.id
-            WHERE f.university_id = %s
-            GROUP BY k.id, k.name
-            ORDER BY publication_count DESC
-            LIMIT %s
-        """, [school_id, limit])
-        
-        keywords = cursor.fetchall()
-        cursor.close()
-        conn.close()
-        return keywords
-    except Exception as e:
-        print(f"Error getting keyword analytics: {e}")
-        return []
-
 def create_publication_trends_view():
     """Create the publication trends view"""
     try:
@@ -321,9 +282,30 @@ def get_peer_schools_by_faculty_keywords(school_name):
         print(f"Error getting peer schools by faculty keywords: {e}")
         return []
 
+def get_faculty_favorite_status(faculty_id):
+    """Get favorite status for a specific faculty member"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+            SELECT f.favorite
+            FROM faculty f
+            WHERE f.id = %s
+        """
+        
+        cursor.execute(query, [faculty_id])
+        result = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        
+        return result['favorite'] if result else False
+    except Exception as e:
+        print(f"Error getting faculty favorite status: {e}")
+        return False
+
 def toggle_faculty_favorite(faculty_id):
     """Directly toggle faculty favorite status without fetching current state"""
-    print(f"Widget1: toggle_faculty_favorite called - faculty_id: {faculty_id}")
     try:
         conn = get_connection()
         cursor = conn.cursor()
@@ -343,7 +325,7 @@ def toggle_faculty_favorite(faculty_id):
         print(f"Error toggling faculty favorite: {e}")
         return False
 
-def ensure_favorite_column_exists():
+def create_favorite_column():
     """Ensure the favorite column exists in the faculty table"""
     try:
         conn = get_connection()
@@ -401,4 +383,54 @@ def get_all_favorite_faculty():
     except Exception as e:
         print(f"Error getting all favorite faculty: {e}")
         return []
+
+def create_mysql_indexes():
+    """Create performance indexes for frequently queried columns"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        # List of critical indexes to create (top 5 most necessary)
+        indexes = [
+            ("idx_faculty_university_id", "faculty", "university_id"),
+            ("idx_university_name", "university", "name"),
+            ("idx_faculty_publication_faculty_id", "faculty_publication", "faculty_Id"),
+            ("idx_faculty_name", "faculty", "name"),
+            ("idx_faculty_favorite", "faculty", "favorite")
+        ]
+
+        created_count = 0
+        for index_name, table_name, column_name in indexes:
+            try:
+                # Check if index already exists
+                cursor.execute("""
+                    SELECT COUNT(*) 
+                    FROM information_schema.statistics 
+                    WHERE table_schema = 'academicworld' 
+                    AND table_name = %s 
+                    AND index_name = %s
+                """, (table_name, index_name))
+                
+                if cursor.fetchone()[0] == 0:
+                    # Create the index
+                    cursor.execute(f"CREATE INDEX {index_name} ON {table_name}({column_name})")
+                    created_count += 1
+                    print(f"Created index: {index_name}")
+                else:
+                    print(f"Index already exists: {index_name}")
+                    
+            except Exception as e:
+                print(f"Error creating index {index_name}: {e}")
+                continue
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+        
+        print(f"MySQL indexes creation completed. Created {created_count} new indexes.")
+        return True
+
+    except Exception as e:
+        print(f"Error creating MySQL indexes: {e}")
+        return False
 
