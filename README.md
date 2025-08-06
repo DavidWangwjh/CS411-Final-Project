@@ -1,28 +1,52 @@
-# Personal Research Explorer Portal
+# Research Explorer
 
-## Overview
-The Research Explorer is a comprehensive web application built with Dash that provides an interactive interface for exploring academic research data. It integrates MySQL, Neo4j, and MongoDB databases to offer multiple analytical perspectives on faculty, publications, and research trends across universities. The application features a modular widget-based layout with 7 widgets, including a dedicated school selector widget with clickable recently searched schools for rapid navigation.
+## Purpose
+### Application Scenario
+The Research Explorer is designed for graduate students, academic institutions and researchers who need to explore and analyze various data across universities. It serves as a comprehensive platform for discovering faculty profiles, understanding each school's research keywords and trends, uncovering collaboration opportunities.
+
+### Target Users
+- **Graduate Students** exploring potential advisors and research opportunities
+- **Academic Researchers** looking for collaborators and understanding research trends
+- **University Administrators** recruiting new faculty members and discovering peer schools
+
+### Objectives
+- **Data Integration**: Provide seamless access to faculty, institution, publication, and keyword data across multiple databases (MySQL, Neo4j, MongoDB)
+- **Comprehensive Faculty Exploration**: Offer search and filter faculty members, find collaboration history, and bookmark favorite faculty for future references
+- **Comparative Analysis**: Facilitate comparison of publication trends and research keywords across universities
+- **User Experience**: Deliver a modern, responsive interface that makes complex academic data accessible
 
 ## Demo
 
-
 ## Installation
-1. Clone this repository.
+1. Clone this repository:
+   ```
+   git clone https://github.com/CS411DSO-SU25/DavidWang.git
+   ```
 2. Install Python dependencies:
-   ```bash
+   ```
    pip install -r requirements.txt
    ```
-3. Ensure MySQL, Neo4j, and MongoDB are running and populated with the AcademicWorld dataset.
+3. Ensure MySQL, Neo4j, and MongoDB are running and using the AcademicWorld dataset.
 4. Update database connection settings in the utility scripts if needed.
 5. Run the application:
-   ```bash
+   ```
    python3 app.py
    ```
 
 ## Usage
-- Open your browser and go to `http://localhost:8000` (or the port you specified).
-- Use the school selector to choose a university.
-- Explore faculty, publication trends, collaboration networks, keyword analytics, peer-school comparisons, and manage your favorite faculty.
+Open your browser and go to `http://localhost:8000` (or the port you specified in app.py).
+
+#### Widget 0 - School Selector
+Use the school selector or click on the most recently searched school to select a university.
+
+#### Widget 1 - Faculty Discovery
+Explore and filter faculty from the selected university. Expand filters to filter by name, position, and research interest. Click ☆/★ to add/remove a faculty to your favorite list.
+
+#### Widget 2 - Collaboration Network
+Select a professor to see their top 10 collaborators. Click ☆/★ to add/remove a faculty to your favorite list.
+
+#### Widget 6 - Favorite Faculty
+View a list of your favorite faculty profiles. Click ★ to remove a faculty to your favorite list.
 
 ## Application Architecture
 

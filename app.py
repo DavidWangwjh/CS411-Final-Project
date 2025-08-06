@@ -1,5 +1,5 @@
 from dash import Dash, html, dcc, Input, Output, callback, State, callback_context, no_update, ALL
-from mysql_utils import create_publication_trends_view, create_peer_school_procedures, create_mysql_indexes, create_favorite_column, toggle_faculty_favorite, test_connection
+from mysql_utils import create_publication_trends_view, create_peer_school_procedures, create_mysql_indexes, create_favorite_column, toggle_faculty_favorite, test_connection as test_mysql_connection
 from neo4j_utils import test_connection as test_neo4j_connection
 from mongodb_utils import test_connection as test_mongodb_connection
 from widget0 import create_widget0
@@ -23,14 +23,14 @@ app.layout = html.Div([
     html.H1("Personal Research Explorer Portal", style={'textAlign': 'center', 'color': '#2c3e50', 'marginBottom': '30px'}),
     
     # Database connection status
-    # html.Div([
-    #     html.P(f"MySQL Status: {'Connected' if test_connection() else 'Not Connected'}", 
-    #            style={'textAlign': 'center', 'color': '#27ae60' if test_connection() else '#e74c3c', 'marginBottom': '5px'}),
-    #     html.P(f"Neo4j Status: {'Connected' if test_neo4j_connection() else 'Not Connected'}", 
-    #            style={'textAlign': 'center', 'color': '#27ae60' if test_neo4j_connection() else '#e74c3c', 'marginBottom': '5px'}),
-    #     html.P(f"MongoDB Status: {'Connected' if test_mongodb_connection() else 'Not Connected'}", 
-    #            style={'textAlign': 'center', 'color': '#27ae60' if test_mongodb_connection() else '#e74c3c', 'marginBottom': '10px'})
-    # ]),
+    html.Div([
+        html.P(f"MySQL {'✅' if test_mysql_connection() else '❌'}", 
+               style={'textAlign': 'center', 'color': '#27ae60' if test_mysql_connection() else '#e74c3c', 'marginBottom': '5px'}),
+        html.P(f"Neo4j {'✅' if test_neo4j_connection() else '❌'}", 
+               style={'textAlign': 'center', 'color': '#27ae60' if test_neo4j_connection() else '#e74c3c', 'marginBottom': '5px'}),
+        html.P(f"MongoDB {'✅' if test_mongodb_connection() else '❌'}", 
+               style={'textAlign': 'center', 'color': '#27ae60' if test_mongodb_connection() else '#e74c3c', 'marginBottom': '10px'})
+    ], style={'position': 'absolute', 'top': '-5px', 'right': '20px', 'display': 'flex', 'gap': '10px'}),
     
     # Widgets grid - 1-3-1-2 layout
     html.Div([
@@ -84,7 +84,7 @@ app.layout = html.Div([
             html.Div(create_widget5(), style={'padding': '15px', 'backgroundColor': '#f8f9fa', 'borderRadius': '8px', 'boxShadow': '1px 2px 4px rgba(0,0,0,0.5)'})
         ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(2, 1fr)', 'gap': '20px'})
     ], style={'padding': '20px'})
-])
+], style={'position': 'relative', 'margin-top': '50px'})
 
 
 
