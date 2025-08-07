@@ -46,6 +46,11 @@ def update_professor_options(selected_school):
 )
 def update_collaboration_network(selected_professor, selected_school):
     """Update collaboration network based on selected professor"""
+    if not selected_school:
+        return html.Div(
+            "Please select a school to view collaboration network.",
+            style={'textAlign': 'center', 'color': '#7f8c8d', 'fontStyle': 'italic', 'padding': '20px'}
+        )
     if not selected_professor:
         return html.Div(
             "Please select a professor to view their collaboration network.",

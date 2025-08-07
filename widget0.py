@@ -12,7 +12,7 @@ def create_widget0():
                 id='school-selector',
                 options=get_school_options(),
                 placeholder='Select a school',
-                style={'width': '100%'}
+                style={'width': '100%', 'minWidth': '400px'}
             ),
             html.Div(id='recently-searched-container', children='No recently searched schools', style={'marginTop': '12px'})
         ], style={'flex': '1', 'marginRight': '20px', 'justifyContent': 'center', 'alignItems': 'center', 'marginBottom': '20px'})

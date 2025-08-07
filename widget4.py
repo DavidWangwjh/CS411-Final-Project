@@ -1,110 +1,130 @@
 from dash import html, dcc, Input, Output, callback
-from mysql_utils import get_publication_trends_by_school
-import plotly.graph_objs as go
+from mongodb_utils import get_all_keywords_mongodb, get_keyword_analytics_by_school_mongodb
+from wordcloud import WordCloud
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import base64
+from io import BytesIO
+
 
 def create_widget4():
-    """Widget 4: Publication Insights"""
+    """Widget 4: Keyword Analytics"""
     return html.Div([
-        html.H3("Publication Trends", style={'textAlign': 'center', 'color': '#34495e', 'marginBottom': '20px'}),
-        
-        # Publication trends chart
+        # One-shot Interval to trigger initial rendering
+        dcc.Interval(
+            id='wordcloud-init',
+            interval=100,      # 100ms after load
+            n_intervals=0,
+            max_intervals=1
+        ),
+
+        html.H3(
+            "Keyword Analytics",
+            style={
+                'textAlign': 'center',
+                'color': '#34495e',
+                'marginBottom': '20px'
+            }
+        ),
+
+        # Container for one or two wordclouds
         html.Div([
-            dcc.Graph(
-                id='publication-trends-chart',
-                style={'height': '300px'}
-            )
-        ], style={'marginBottom': '15px'}),
-        
-        # Summary statistics
-        html.Div(id='publication-summary', style={'textAlign': 'center', 'color': '#7f8c8d'})
-    ])
+            # Global wordcloud container
+            html.Div([
+                html.Img(
+                    id='global-wordcloud-image',
+                    src='',  # will be set by callback
+                    style={'width': '100%', 'height': '400px', 'objectFit': 'contain'}
+                ),
+                html.Div(
+                    id='global-keyword-stats',
+                    style={'marginTop': '10px', 'color': '#7f8c8d'}
+                )
+            ], id='global-wordcloud-container'),
+
+            # School-specific wordcloud container
+            html.Div([
+                html.Img(
+                    id='school-wordcloud-image',
+                    src='',  # will be set by callback
+                    style={'width': '100%', 'height': '400px', 'objectFit': 'contain'}
+                ),
+                html.Div(
+                    id='school-keyword-stats',
+                    style={'marginTop': '10px', 'color': '#7f8c8d'}
+                )
+            ], id='school-wordcloud-container'),
+
+        ], id='wordclouds-container', style={
+            'display': 'flex',
+            'justifyContent': 'center',
+            'gap': '20px'
+        })
+    ], style={'padding': '20px', 'border': '1px solid #ddd', 'borderRadius': '8px'})
+
+
+def generate_wordcloud_image(keywords_data, title="Keyword Analysis"):
+    if not keywords_data:
+        return None
+    freqs = {row['keyword']: row.get('total_score', 1) for row in keywords_data}
+    wc = WordCloud(
+        max_font_size=50,
+        max_words=50,
+        background_color='white',
+        width=800,
+        height=400
+    ).generate_from_frequencies(freqs)
+    plt.figure(figsize=(10, 6))
+    plt.imshow(wc.to_array(), interpolation='bilinear')
+    plt.axis('off')
+    plt.title(title, fontsize=14, pad=20)
+    buf = BytesIO()
+    plt.savefig(buf, format='png', bbox_inches='tight', dpi=150)
+    buf.seek(0)
+    plt.close()
+    return f'data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}'
+
 
 @callback(
-    [Output('publication-trends-chart', 'figure'),
-     Output('publication-summary', 'children')],
-    Input('school-selector', 'value')
+    [Output('global-wordcloud-image', 'src'),
+     Output('global-wordcloud-container', 'style'),
+     Output('global-keyword-stats', 'children'),
+     Output('school-wordcloud-image', 'src'),
+     Output('school-wordcloud-container', 'style'),
+     Output('school-keyword-stats', 'children')],
+    [Input('school-selector', 'value'),
+     Input('wordcloud-init', 'n_intervals')]
 )
-def update_publication_trends(selected_school):
-    """Update publication trends chart based on selected school"""
-    if not selected_school:
-        return {
-            'data': [],
-            'layout': {
-                'title': 'Please select a school to view publication trends',
-                'xaxis': {'title': 'Year'},
-                'yaxis': {'title': 'Number of Publications'},
-                'plot_bgcolor': 'white',
-                'paper_bgcolor': 'white'
-            }
-        }, "Select a school to view publication data"
-    
-    # Get publication trends data
-    trends_data = get_publication_trends_by_school(selected_school)
-    
-    if not trends_data:
-        return {
-            'data': [],
-            'layout': {
-                'title': f'No publication data available for {selected_school}',
-                'xaxis': {'title': 'Year'},
-                'yaxis': {'title': 'Number of Publications'},
-                'plot_bgcolor': 'white',
-                'paper_bgcolor': 'white'
-            }
-        }, f"No publication data found for {selected_school}"
-    
-    # Extract years and counts
-    years = [row['publication_year'] for row in trends_data]
-    counts = [row['publication_count'] for row in trends_data]
-    
-    # Create line chart
-    trace = go.Scatter(
-        x=years,
-        y=counts,
-        mode='lines+markers',
-        name='Publications',
-        line=dict(color='#3498db', width=3),
-        marker=dict(size=8, color='#3498db')
+def update_keyword_analytics(selected_school, _):
+    # --- Global wordcloud always shown ---
+    global_data = get_all_keywords_mongodb()
+    global_src = generate_wordcloud_image(global_data, "Global Research Keywords") or ""
+    top_global = global_data[:5]
+    stats_global = (
+        "Top 5 Global Keywords (score): " + 
+        " | ".join([f"{kw['keyword']} ({kw['total_score']:.1f})" for kw in top_global])
+    ) if top_global else "No global keywords available"
+    # Set style: centered if no school, flex=1 if school selected
+    global_style = (
+        {'flex': 1, 'textAlign': 'center'} 
+        if selected_school 
+        else {'margin': '0 auto', 'textAlign': 'center'}
     )
-    
-    layout = go.Layout(
-        title=dict(
-            text=f'Publication Trends<br>for {selected_school}',
-            font=dict(
-                family='Arial, sans-serif',
-                size=18,
-                color='#2c3e50'
-            ),
-            x=0.5,
-            xanchor='center'
-        ),
-        xaxis=dict(
-            title='Year',
-            showgrid=True,
-            gridcolor='#ecf0f1'
-        ),
-        yaxis=dict(
-            title='Number of Publications',
-            showgrid=True,
-            gridcolor='#ecf0f1'
-        ),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        margin=dict(l=50, r=50, t=70, b=50)
-    )
-    
-    figure = {'data': [trace], 'layout': layout}
-    
-    # Calculate summary statistics
-    total_publications = sum(counts)
-    avg_per_year = total_publications / len(years) if years else 0
-    max_year = max(years) if years else 0
-    min_year = min(years) if years else 0
-    
-    summary_text = f"""
-    Total Publications: {total_publications} | 
-    Average per Year: {avg_per_year:.1f} | 
-    Time Span: {min_year}-{max_year}
-    """
-    
-    return figure, summary_text
+
+    # --- School-specific wordcloud only if a school is selected ---
+    if selected_school:
+        school_data = get_keyword_analytics_by_school_mongodb(selected_school)
+        school_src = generate_wordcloud_image(school_data, f"Keywords for {selected_school}") or ""
+        top_school = school_data[:5]
+        stats_school = (
+            f"Top 5 Keywords for {selected_school} (score): " + 
+            " | ".join([f"{kw['keyword']} ({kw['total_score']:.1f})" for kw in top_school])
+        ) if top_school else f"No keywords for {selected_school}"
+        school_style = {'flex': 1, 'textAlign': 'center'}
+    else:
+        school_src = ""
+        stats_school = ""
+        school_style = {'display': 'none'}
+
+    return global_src, global_style, stats_global, school_src, school_style, stats_school

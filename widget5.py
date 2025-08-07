@@ -1,102 +1,110 @@
 from dash import html, dcc, Input, Output, callback
-from mysql_utils import get_peer_schools_by_faculty_keywords
+from mysql_utils import get_publication_trends_by_school
 import plotly.graph_objs as go
 
 def create_widget5():
-    """Widget 5: Peer-School Comparison (Faculty Keywords Only)"""
+    """Widget 5: Publication Insights"""
     return html.Div([
-        html.H3("Peer-School Comparison", style={'textAlign': 'center', 'color': '#34495e', 'marginBottom': '20px'}),
+        html.H3("Publication Trends", style={'textAlign': 'center', 'color': '#34495e', 'marginBottom': '20px'}),
         
-        # Peer schools chart
+        # Publication trends chart
         html.Div([
             dcc.Graph(
-                id='peer-schools-chart',
+                id='publication-trends-chart',
                 style={'height': '400px'}
             )
         ], style={'marginBottom': '15px'}),
+        
+        # Summary statistics
+        html.Div(id='publication-summary', style={'textAlign': 'center', 'color': '#7f8c8d', 'marginBottom': '15px'})
     ])
 
 @callback(
-    Output('peer-schools-chart', 'figure'),
+    [Output('publication-trends-chart', 'figure'),
+     Output('publication-summary', 'children')],
     Input('school-selector', 'value')
 )
-def update_peer_schools_comparison(selected_school):
-    """Update peer schools comparison based on faculty keywords"""
+def update_publication_trends(selected_school):
+    """Update publication trends chart based on selected school"""
     if not selected_school:
         return {
             'data': [],
             'layout': {
-                'title': dict(
-                    text='Please select a school to view peer comparison',
-                    font=dict(family='Arial, sans-serif', size=18, color='#2c3e50'),
-                    x=0.5,
-                    xanchor='center'
-                ),
+                'title': 'Please select a school to view publication trends',
+                'xaxis': {'title': 'Year'},
+                'yaxis': {'title': 'Number of Publications'},
                 'plot_bgcolor': 'white',
-                'paper_bgcolor': 'white',
-                'margin': dict(l=50, r=50, t=70, b=50)
+                'paper_bgcolor': 'white'
             }
-        }
+        }, "Select a school to view publication data"
     
-    # Get peer schools data based on faculty keywords only
-    peer_schools = get_peer_schools_by_faculty_keywords(selected_school)
+    # Get publication trends data
+    trends_data = get_publication_trends_by_school(selected_school)
     
-    if not peer_schools:
+    if not trends_data:
         return {
             'data': [],
             'layout': {
-                'title': dict(
-                    text=f'No peer schools found for {selected_school}',
-                    font=dict(family='Arial, sans-serif', size=18, color='#2c3e50'),
-                    x=0.5,
-                    xanchor='center'
-                ),
+                'title': f'No publication data available for {selected_school}',
+                'xaxis': {'title': 'Year'},
+                'yaxis': {'title': 'Number of Publications'},
                 'plot_bgcolor': 'white',
-                'paper_bgcolor': 'white',
-                'margin': dict(l=50, r=50, t=70, b=50)
+                'paper_bgcolor': 'white'
             }
-        }
+        }, f"No publication data found for {selected_school}"
     
-    # Extract data for bar chart
-    school_names = [school['name'] for school in peer_schools]
-    scores = [school['score'] for school in peer_schools]
+    # Extract years and counts
+    years = [row['publication_year'] for row in trends_data]
+    counts = [row['publication_count'] for row in trends_data]
     
-    # Create bar chart
-    trace = go.Bar(
-        x=school_names,
-        y=scores,
-        marker=dict(
-            color='#3498db',
-            opacity=0.8
-        ),
-        text=scores,
-        textposition='auto',
-        hovertemplate='<b>%{x}</b><br>Score: %{y}<extra></extra>'
+    # Create line chart
+    trace = go.Scatter(
+        x=years,
+        y=counts,
+        mode='lines+markers',
+        name='Publications',
+        line=dict(color='#3498db', width=3),
+        marker=dict(size=8, color='#3498db')
     )
     
     layout = go.Layout(
         title=dict(
-            text=f'Top Peer Schools for {selected_school}<br>Based on Faculty Keywords',
-            font=dict(family='Arial, sans-serif', size=18, color='#2c3e50'),
+            text=f'Publication Trends<br>for {selected_school}',
+            font=dict(
+                family='Arial, sans-serif',
+                size=18,
+                color='#2c3e50'
+            ),
             x=0.5,
             xanchor='center'
         ),
         xaxis=dict(
-            title='School Name',
-            showgrid=False,
-            tickangle=45
+            title='Year',
+            showgrid=True,
+            gridcolor='#ecf0f1'
         ),
         yaxis=dict(
-            title='Faculty Keyword Overlap Score',
+            title='Number of Publications',
             showgrid=True,
             gridcolor='#ecf0f1'
         ),
         plot_bgcolor='white',
         paper_bgcolor='white',
-        margin=dict(l=50, r=50, t=70, b=220),
-        showlegend=False
+        margin=dict(l=50, r=50, t=70, b=50)
     )
     
     figure = {'data': [trace], 'layout': layout}
     
-    return figure
+    # Calculate summary statistics
+    total_publications = sum(counts)
+    avg_per_year = total_publications / len(years) if years else 0
+    max_year = max(years) if years else 0
+    min_year = min(years) if years else 0
+    
+    summary_text = f"""
+    Total Publications: {total_publications} | 
+    Average per Year: {avg_per_year:.1f} | 
+    Time Span: {min_year}-{max_year}
+    """
+    
+    return figure, summary_text

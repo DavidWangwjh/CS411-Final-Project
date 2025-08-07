@@ -114,62 +114,6 @@ def get_all_keywords_mongodb(limit=50):
         print(f"Error getting all keywords from MongoDB: {e}")
         return []
 
-def get_faculty_by_keyword_mongodb(keyword_name, limit=20):
-    """Get faculty who specialize in a specific keyword"""
-    try:
-        client = get_connection()
-        if not client:
-            return []
-        
-        db = client.academicworld
-        
-        # Find faculty with the specific keyword
-        pipeline = [
-            # Match faculty with the keyword
-            {"$match": {"keywords.name": keyword_name}},
-            # Project relevant fields
-            {"$project": {
-                "id": 1,
-                "name": 1,
-                "position": 1,
-                "affiliation": 1,
-                "photoUrl": 1,
-                "keyword_score": {
-                    "$filter": {
-                        "input": "$keywords",
-                        "cond": {"$eq": ["$$this.name", keyword_name]}
-                    }
-                }
-            }},
-            # Unwind keyword_score array
-            {"$unwind": "$keyword_score"},
-            # Sort by keyword score
-            {"$sort": {"keyword_score.score": -1}},
-            # Limit results
-            {"$limit": limit}
-        ]
-        
-        results = list(db.faculty.aggregate(pipeline))
-        
-        # Transform to faculty format
-        faculty_list = []
-        for result in results:
-            faculty_list.append({
-                'id': result.get('id', 0),
-                'name': result['name'],
-                'position': result.get('position', ''),
-                'university_name': result.get('affiliation', {}).get('name', ''),
-                'photo_url': result.get('photoUrl', ''),
-                'keyword_score': result['keyword_score']['score']
-            })
-        
-        client.close()
-        return faculty_list
-        
-    except Exception as e:
-        print(f"Error getting faculty by keyword from MongoDB: {e}")
-        return []
-
 def test_connection():
     """Test MongoDB connection"""
     try:
