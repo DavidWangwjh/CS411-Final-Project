@@ -2,7 +2,7 @@
 
 ## Purpose
 ### Application Scenario
-The Research Explorer is designed for graduate students, academic institutions and researchers who need to explore and analyze various data across universities. It serves as a comprehensive platform for discovering faculty profiles, uncovering collaboration opportunities, and understanding each school's research keywords and publication trends.
+The **Personal Research Explorer** is designed for graduate students, academic researchers and institutions who need to explore and analyze various data across universities. It serves as a comprehensive platform for discovering faculty profiles, uncovering collaboration opportunities, and understanding each school's research keywords and publication trends.
 
 ### Target Users
 - **Graduate Students** exploring potential advisors and research opportunities
@@ -48,16 +48,16 @@ Select a faculty to see their top 10 collaborators and the number of collaborati
 #### Widget 3 - Favorite Faculty
 View a list of your favorite faculty profiles. Click ★ to remove a faculty from your favorite list.
 
-#### Widget4 - Keyword Analytics
+#### Widget 4 - Keyword Analytics
 View the top 50 keywords from all universities and from the selected university. This is ranked by the total keyword score of all faculty from all universities and from the selected university.
 
-#### Widget5 - Publication Trends
+#### Widget 5 - Publication Trends
 View the publication trend for the selected school in a scatter plot.
 
 #### Widget 6 - Peer-School Comparison
 View the top 10 peer schools for the selected university in a bar chart.
 
-## Design (Overall Architecture & Components)
+## Design
 
 ### Main Application (`app.py`)
 - Used Dash to set up the frontend layout of the application.
@@ -66,12 +66,12 @@ View the top 10 peer schools for the selected university in a bar chart.
 
 ### Database Utilities
 - **MySQL (`mysql_utils.py`)**: Primary relational database for querying faculty, publications, and universities
-- **Neo4j (`neo4j_utils.py`)**: Graph database for querying faculty collaboration networks
+- **Neo4j (`neo4j_utils.py`)**: Graph database for querying faculty collaboration network
 - **MongoDB (`mongodb_utils.py`)**: Document database for querying and calculating keyword scores across universities
 
 ### Components Breakdown
 
-#### Widget 0: School Selector (`widget0.py`)
+#### <u>Widget 0: School Selector (`widget0.py`)</u>
 ![image of widget0](<assets/widget0.png>)
 **Purpose**: Global school selection and convenient recently searched schools buttons
 
@@ -83,7 +83,7 @@ View the top 10 peer schools for the selected university in a bar chart.
   - Every search automatically updates the 3 most recently searched schools
 
 
-#### Widget 1: Faculty Discovery (`widget1.py`)
+#### <u>Widget 1: Faculty Discovery (`widget1.py`)</u>
 ![image of widget1](<assets/widget1.png>)
 **Purpose**: Interactive faculty exploration with filtering capabilities
 
@@ -96,7 +96,7 @@ View the top 10 peer schools for the selected university in a bar chart.
   - Displays a list of faculty profiles from the selected university that match the filters
   - Click the yellow star button to favorite/unfavorite a faculty
 
-#### Widget 2: Collaboration Network (`widget2.py`)
+#### <u>Widget 2: Collaboration Network (`widget2.py`)</u>
 ![image of widget2](<assets/widget2.png>)
 **Purpose**: Explore a faculty's collaboration network
 
@@ -108,7 +108,7 @@ View the top 10 peer schools for the selected university in a bar chart.
   - Displays the top 10 collaborators of the professor, ranked by the number of collaborations
   - Click the yellow star button to favorite/unfavorite a professor
 
-#### Widget 3: Favorite Faculty (`widget3.py`)
+#### <u>Widget 3: Favorite Faculty (`widget3.py`)</u>
 ![image of widget3](<assets/widget3.png>)
 **Purpose**: Personal favorite faculty management across all schools
 
@@ -119,7 +119,7 @@ View the top 10 peer schools for the selected university in a bar chart.
   - Shows all favorite faculty across all schools
   - Click the yellow star button to unfavorite a faculty
 
-#### Widget 4: Keyword Analytics (`widget4.py`)
+#### <u>Widget 4: Keyword Analytics (`widget4.py`)</u>
 ![image of widget4](<assets/widget4.png>)
 **Purpose**: Visualize research focus areas through keyword analysis
 
@@ -132,7 +132,7 @@ View the top 10 peer schools for the selected university in a bar chart.
 - Keyword Score Data
   - Lists the top 5 keywords with score
 
-#### Widget 5: Publication Trends (`widget5.py`)
+#### <u>Widget 5: Publication Trends (`widget5.py`)</u>
 ![image of widget5](<assets/widget5.png>)
 **Purpose**: Analyze publication patterns over time
 
@@ -142,7 +142,7 @@ View the top 10 peer schools for the selected university in a bar chart.
 - Additional Statistics
   - Displays the total publications, average number of publications per year, and time span
 
-#### Widget 6: Peer-School Comparison (`widget6.py`)
+#### <u>Widget 6: Peer-School Comparison (`widget6.py`)</u>
 ![image of widget6](<assets/widget6.png>)
 **Purpose**: Compare universities based on faculty research overlap
 
@@ -155,7 +155,7 @@ View the top 10 peer schools for the selected university in a bar chart.
 
 ### Reusable Components
 
-#### Faculty Card Component (`faculty_card.py`)
+#### <u>Faculty Card Component (`faculty_card.py`)</u>
 ![image of faculty card](<assets/faculty_card.png>)
 **Purpose**: Standardized faculty information display across widgets
 
@@ -416,4 +416,4 @@ def update_collaboration_network(selected_professor, selected_school):
 ```
 
 ## Contributions
-I worked individually on this project and spent approximately 60 hours developing the entire application. This includes coming up with the application purpose, designing the user interface, implementing the database utilities and widget functionalities, and writing comprehensive documentation.
+I, **David Wang**,  worked individually on this project and spent **approximately 60 hours** developing the entire application. This includes coming up with the application purpose, designing the user interface, implementing the database utilities and widget functionalities, and writing comprehensive documentation.
