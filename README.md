@@ -16,6 +16,7 @@ The **Personal Research Explorer** is designed for graduate students, academic r
 - **User Experience**: Deliver a modern, responsive interface that makes complex academic data accessible
 
 ## Demo
+[Video Demo - Personal Research Explorer](https://mediaspace.illinois.edu/media/t/1_xj0up8dw)
 
 ## Installation
 1. Clone this repository:

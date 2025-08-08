@@ -34,6 +34,7 @@ def create_publication_trends_view():
         conn.commit()
         cursor.close()
         conn.close()
+        print("Publication trend view created successfully")
         return True
     except Exception as e:
         print(f"Error creating publication trends view: {e}")
@@ -324,6 +325,42 @@ def toggle_faculty_favorite(faculty_id):
     except Exception as e:
         print(f"Error toggling faculty favorite: {e}")
         return False
+
+
+def create_recently_searched_column():
+    """Ensure the recently_searched column exists in the university table"""
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        # Check if recently_searched column exists
+        cursor.execute("""
+            SELECT COLUMN_NAME
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = 'academicworld'
+              AND TABLE_NAME   = 'university'
+              AND COLUMN_NAME  = 'recently_searched'
+        """)
+
+        if not cursor.fetchone():
+            # Add recently_searched column if it doesn't exist
+            cursor.execute("""
+                ALTER TABLE university
+                  ADD COLUMN recently_searched DATETIME NULL DEFAULT NULL
+            """)
+            print("Added recently_searched column to university table")
+        else:
+            print("recently_searched column already exists")
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return True
+
+    except Exception as e:
+        print(f"Error ensuring recently_searched column exists: {e}")
+        return False
+
 
 def create_favorite_column():
     """Ensure the favorite column exists in the faculty table"""

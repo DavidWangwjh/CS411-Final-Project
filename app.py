@@ -1,5 +1,5 @@
 from dash import Dash, html, dcc, Input, Output, callback, State, callback_context, no_update, ALL
-from mysql_utils import create_publication_trends_view, create_peer_school_procedures, create_mysql_indexes, create_favorite_column, toggle_faculty_favorite, test_connection as test_mysql_connection
+from mysql_utils import create_publication_trends_view, create_peer_school_procedures, create_mysql_indexes, create_favorite_column, create_recently_searched_column, toggle_faculty_favorite, test_connection as test_mysql_connection
 from neo4j_utils import test_connection as test_neo4j_connection
 from mongodb_utils import test_connection as test_mongodb_connection
 from widget0 import create_widget0
@@ -14,6 +14,7 @@ import json
 app = Dash(__name__, suppress_callback_exceptions=True, title="Personal Research Explorer")
 
 # Additional set up
+create_recently_searched_column()
 create_favorite_column()
 create_mysql_indexes()
 create_publication_trends_view()
