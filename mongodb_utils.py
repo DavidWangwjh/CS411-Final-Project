@@ -1,5 +1,4 @@
 from pymongo import MongoClient
-import logging
 
 def get_connection():
     """Get MongoDB connection"""
@@ -28,14 +27,7 @@ def get_keyword_analytics_by_school_mongodb(university_name, limit=50):
             # Group by keyword name and calculate statistics
             {"$group": {
                 "_id": "$keywords.name",
-                "publication_count": {"$sum": 1},  # Count faculty with this keyword
                 "total_score": {"$sum": "$keywords.score"},
-                "avg_score": {"$avg": "$keywords.score"},
-                "faculty_count": {"$addToSet": "$name"}  # Get unique faculty names
-            }},
-            # Add faculty count
-            {"$addFields": {
-                "faculty_count": {"$size": "$faculty_count"}
             }},
             # Sort by total score descending
             {"$sort": {"total_score": -1}},
@@ -50,10 +42,7 @@ def get_keyword_analytics_by_school_mongodb(university_name, limit=50):
         for result in results:
             keywords_data.append({
                 'keyword': result['_id'],
-                'publication_count': result['publication_count'],
-                'total_score': result['total_score'],
-                'avg_score': result['avg_score'],
-                'faculty_count': result['faculty_count']
+                'total_score': result['total_score']
             })
         
         client.close()
@@ -79,14 +68,7 @@ def get_all_keywords_mongodb(limit=50):
             # Group by keyword name and calculate statistics
             {"$group": {
                 "_id": "$keywords.name",
-                "publication_count": {"$sum": 1},
                 "total_score": {"$sum": "$keywords.score"},
-                "avg_score": {"$avg": "$keywords.score"},
-                "universities": {"$addToSet": "$affiliation.name"}
-            }},
-            # Add university count
-            {"$addFields": {
-                "university_count": {"$size": "$universities"}
             }},
             # Sort by total score descending
             {"$sort": {"total_score": -1}},
@@ -101,10 +83,7 @@ def get_all_keywords_mongodb(limit=50):
         for result in results:
             keywords_data.append({
                 'keyword': result['_id'],
-                'publication_count': result['publication_count'],
-                'total_score': result['total_score'],
-                'avg_score': result['avg_score'],
-                'university_count': result['university_count']
+                'total_score': result['total_score']
             })
         
         client.close()

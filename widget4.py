@@ -61,7 +61,7 @@ def create_widget4():
             'justifyContent': 'center',
             'gap': '20px'
         })
-    ], style={'padding': '20px', 'border': '1px solid #ddd', 'borderRadius': '8px'})
+    ], style={'padding': '20px'})
 
 
 def generate_wordcloud_image(keywords_data, title="Keyword Analysis"):

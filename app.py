@@ -11,7 +11,7 @@ from widget5 import create_widget5
 from widget6 import create_widget6
 import json
 
-app = Dash(__name__, suppress_callback_exceptions=True, title="Personal Research Explorer Portal")
+app = Dash(__name__, suppress_callback_exceptions=True, title="Personal Research Explorer")
 
 # Additional set up
 create_favorite_column()
@@ -20,7 +20,7 @@ create_publication_trends_view()
 create_peer_school_procedures()
 
 app.layout = html.Div([
-    html.H1("Personal Research Explorer Portal", style={'textAlign': 'center', 'color': '#2c3e50', 'marginBottom': '30px'}),
+    html.H1("Personal Research Explorer", style={'textAlign': 'center', 'color': '#2c3e50', 'marginBottom': '30px'}),
     
     # Database connection status
     html.Div([
@@ -84,7 +84,7 @@ app.layout = html.Div([
             html.Div(create_widget6(), style={'padding': '15px', 'backgroundColor': '#f8f9fa', 'borderRadius': '8px', 'boxShadow': '1px 2px 4px rgba(0,0,0,0.5)'})
         ], style={'display': 'grid', 'gridTemplateColumns': 'repeat(2, 1fr)', 'gap': '20px'})
     ], style={'padding': '20px'})
-], style={'position': 'relative', 'margin-top': '50px'})
+], style={'position': 'relative', 'margin-bottom': '50px', 'margin-top': '100px'})
 
 
 

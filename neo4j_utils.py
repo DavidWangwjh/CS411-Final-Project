@@ -1,5 +1,4 @@
 from neo4j import GraphDatabase
-import logging
 
 def get_connection():
     """Get Neo4j connection"""

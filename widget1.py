@@ -1,7 +1,6 @@
 from dash import html, dcc, Input, Output, callback, State, callback_context, no_update, ALL
 from mysql_utils import get_faculty_by_university, get_faculty_positions_by_university, toggle_faculty_favorite
 from faculty_card import create_faculty_card
-import json
 
 def create_widget1():
     """Widget 1: Faculty Discovery/Explorer"""

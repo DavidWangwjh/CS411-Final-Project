@@ -1,8 +1,8 @@
-# Research Explorer
+# Personal Research Explorer
 
 ## Purpose
 ### Application Scenario
-The Research Explorer is designed for graduate students, academic institutions and researchers who need to explore and analyze various data across universities. It serves as a comprehensive platform for discovering faculty profiles, understanding each school's research keywords and trends, uncovering collaboration opportunities.
+The Research Explorer is designed for graduate students, academic institutions and researchers who need to explore and analyze various data across universities. It serves as a comprehensive platform for discovering faculty profiles, uncovering collaboration opportunities, and understanding each school's research keywords and publication trends.
 
 ### Target Users
 - **Graduate Students** exploring potential advisors and research opportunities
@@ -34,136 +34,145 @@ The Research Explorer is designed for graduate students, academic institutions a
    ```
 
 ## Usage
-Open your browser and go to `http://localhost:8000` (or the port you specified in app.py).
+Open your browser and go to `http://localhost:8000` (or the port you specified in app.py). Once the page loads, look at the top right corner, all three databases should have a check mark next to it. If not, please make sure your databases are running and using the port specified in the corresponding utility file.
 
 #### Widget 0 - School Selector
 Use the school selector or click on the most recently searched school to select a university.
 
 #### Widget 1 - Faculty Discovery
-Explore and filter faculty from the selected university. Expand filters to filter by name, position, and research interest. Click ☆/★ to add/remove a faculty to your favorite list.
+View a list of faculty profiles from the selected university. Expand filters to filter by name, position, and research interest. Click ☆/★ to add/remove a faculty to your favorite list.
 
 #### Widget 2 - Collaboration Network
-Select a professor to see their top 10 collaborators. Click ☆/★ to add/remove a faculty to your favorite list.
+Select a faculty to see their top 10 collaborators and the number of collaborations. Click ☆/★ to add/remove a faculty to your favorite list.
 
-#### Widget 6 - Favorite Faculty
-View a list of your favorite faculty profiles. Click ★ to remove a faculty to your favorite list.
+#### Widget 3 - Favorite Faculty
+View a list of your favorite faculty profiles. Click ★ to remove a faculty from your favorite list.
 
-## Application Architecture
+#### Widget4 - Keyword Analytics
+View the top 50 keywords from all universities and from the selected university. This is ranked by the total keyword score of all faculty from all universities and from the selected university.
+
+#### Widget5 - Publication Trends
+View the publication trend for the selected school in a scatter plot.
+
+#### Widget 6 - Peer-School Comparison
+View the top 10 peer schools for the selected university in a bar chart.
+
+## Design (Overall Architecture & Components)
 
 ### Main Application (`app.py`)
-- **Framework**: Dash web application with a 1-3-1-2 grid layout
-- **Database Integration**: Connects to MySQL, Neo4j, and MongoDB databases
-- **Layout**: Responsive grid with 7 widgets arranged in 4 rows (including the new school selector widget)
-- **Global State Management**: School selection and recently searched schools are managed as a dedicated widget (`widget0.py`)
-- **Global Callbacks**: Manages favorite faculty toggling across all widgets with real-time synchronization
-- **Performance Optimization**: Automatic MySQL index creation at startup for optimal query performance
+- Used Dash to set up the frontend layout of the application.
+- Implemented global callback functions to handle global states change and initial loads.
+- Displays database connection statuses
 
-### Database Layer
-- **MySQL (`mysql_utils.py`)**: Primary relational database for faculty, publications, and universities
-- **Neo4j (`neo4j_utils.py`)**: Graph database for collaboration networks and relationships
-- **MongoDB (`mongodb_utils.py`)**: Document database for keyword analytics and faculty keyword data
-- **Connection Management**: Separate connection functions for each database
-- **Data Views**: Pre-created views for publication trends
-- **Stored Procedures**: MySQL stored procedures for complex peer school analysis
-- **Performance Indexes**: Strategic MySQL indexes for frequently queried columns
+### Database Utilities
+- **MySQL (`mysql_utils.py`)**: Primary relational database for querying faculty, publications, and universities
+- **Neo4j (`neo4j_utils.py`)**: Graph database for querying faculty collaboration networks
+- **MongoDB (`mongodb_utils.py`)**: Document database for querying and calculating keyword scores across universities
 
-## Widget-by-Widget Breakdown
+### Components Breakdown
 
-### Widget 0: School Selector & Recently Searched
-**Purpose**: Centralized school selection and quick access to recently searched schools
+#### Widget 0: School Selector (`widget0.py`)
+![image of widget0](<assets/widget0.png>)
+**Purpose**: Global school selection and convenient recently searched schools buttons
 
 **Key Features**:
-- Dropdown Selector: Choose a university to drive all downstream analytics
-- Recently Searched: Displays a list of recently selected schools as clickable buttons
-- Rapid Navigation: Clicking a recent school instantly updates the selection and refreshes all dependent widgets
-- Widget Styling: Consistent appearance with other widgets (background, border radius, shadow)
-- Pattern-Matching Callbacks: Uses Dash pattern-matching for dynamic button creation and handling
+- Dropdown Selector: Scroll through the dropdown menu or enter university name to choose a university to explore
+- Recently Searched
+  - Displays a list of 3 most recently searched schools as clickable buttons
+  - Clicking a recent school instantly updates the selection and refreshes all dependent widgets
+  - Every search automatically updates the 3 most recently searched schools
 
-### Widget 1: Faculty Discovery
+
+#### Widget 1: Faculty Discovery (`widget1.py`)
+![image of widget1](<assets/widget1.png>)
 **Purpose**: Interactive faculty exploration with filtering capabilities
 
 **Key Features**:
-- Collapsible Filters: Toggle button to show/hide advanced filtering options
-- Multi-criteria Filtering: Name, position, and research interest filters
-- Real-time Search: Dynamic filtering as users type
-- Faculty Cards: Reusable component displaying comprehensive faculty information
-- Favorite System: Yellow star button to mark/unmark faculty as favorites
-- Conditional Display: Hides empty faculty attributes for cleaner presentation
-- Photo Integration: Displays faculty photos when available
+- Collapsible Filters
+  - Toggle button to show/hide advanced filtering options
+  - Filter by faculty name, position, and research interests
+  - Dynamic filtering as users type
+- Faculty Profiles
+  - Displays a list of faculty profiles from the selected university that match the filters
+  - Click the yellow star button to favorite/unfavorite a faculty
 
-### Widget 2: Collaboration Network
-**Purpose**: Analyze faculty collaboration patterns using graph database
-
-**Key Features**:
-- Professor Selection: Dropdown populated with faculty from selected school
-- Top 10 Co-authors: Ranked list of most frequent collaborators
-- Collaboration Metrics: Number of joint publications for each co-author
-- Cross-institutional Data: Shows collaborators from any university
-- Rich Faculty Cards: Displays photo, position, institute, collaboration count
-- ID Conversion: Handles Neo4j faculty ID prefix conversion (f12 → 12)
-- Favorite Integration: Yellow stars for favoriting collaborators
-
-### Widget 3: Keyword Analytics
-**Purpose**: Visualize research focus areas through keyword analysis using MongoDB
+#### Widget 2: Collaboration Network (`widget2.py`)
+![image of widget2](<assets/widget2.png>)
+**Purpose**: Explore a faculty's collaboration network
 
 **Key Features**:
-- Multiple Analysis Types: School-specific, global, and faculty-by-keyword analysis
-- Word Cloud Visualization: Dynamic keyword cloud using matplotlib
-- MongoDB Integration: Uses embedded keyword data with scores
-- Advanced Filtering: Search faculty by specific keywords
-- Rich Statistics: Keyword scores, faculty counts, and university distribution
-- Faculty Search: Horizontal scrolling list of faculty by keyword
-- Cross-Database Integration: Combines MongoDB keyword data with MySQL faculty data
+- Professor Selection
+  - Dropdown menu populated with all faculty from selected school
+  - Click on a professor to view a list of their top 10 collaborators
+- Faculty Profiles:
+  - Displays the top 10 collaborators of the professor, ranked by the number of collaborations
+  - Click the yellow star button to favorite/unfavorite a professor
 
-### Widget 4: Publication Trends
+#### Widget 3: Favorite Faculty (`widget3.py`)
+![image of widget3](<assets/widget3.png>)
+**Purpose**: Personal favorite faculty management across all schools
+
+**Key Features**:
+- Real-time Updates
+  - The favorite status is synced with other widgets
+- Faculty Profiles
+  - Shows all favorite faculty across all schools
+  - Click the yellow star button to unfavorite a faculty
+
+#### Widget 4: Keyword Analytics (`widget4.py`)
+![image of widget4](<assets/widget4.png>)
+**Purpose**: Visualize research focus areas through keyword analysis
+
+**Key Features**:
+- Multiple Analysis Types
+  - Global research keyword analytics
+  - School-specific research keyword analytics
+- Word Cloud Visualization
+  - Clear representation of the top 50 keywords in a word cloud graph
+- Keyword Score Data
+  - Lists the top 5 keywords with score
+
+#### Widget 5: Publication Trends (`widget5.py`)
+![image of widget5](<assets/widget5.png>)
 **Purpose**: Analyze publication patterns over time
 
 **Key Features**:
-- Time Series Chart: Interactive Plotly line chart
-- Publication Counts: Year-by-year publication statistics
-- Summary Statistics: Total publications, averages, time span
-- Responsive Design: Adapts to different screen sizes
-- Professional Styling: Clean, academic-focused design
-- MySQL View Integration: Uses pre-computed `pubs_by_year_per_school` view
+- Time Series Chart
+  - Displays a line chart of the selected school's number of publications over time
+- Additional Statistics
+  - Displays the total publications, average number of publications per year, and time span
 
-### Widget 5: Peer-School Comparison
+#### Widget 6: Peer-School Comparison (`widget6.py`)
+![image of widget6](<assets/widget6.png>)
 **Purpose**: Compare universities based on faculty research overlap
 
 **Key Features**:
-- Faculty Keyword Analysis: Compares research interests across schools
-- Bar Chart Visualization: Interactive Plotly bar chart
-- Scoring System: Quantifies research overlap between institutions
-- Top Peer Schools: Ranked list of most similar institutions
-- Stored Procedures: Uses MySQL procedures for complex analysis
+- Bar Chart Visualization
+  - Displays the top 10 peer schools based on the number of keyword overlaps
+  - School name as the x-axis and keyword overlap score as the y-axis
+- Additional Statistics
+  - Displays the top 10 peer schools' average score and the score range
 
-### Widget 6: Favorite Faculty
-**Purpose**: Global favorite faculty management across all schools
+### Reusable Components
 
-**Key Features**:
-- Global View: Shows all favorite faculty regardless of school
-- Cross-school Favorites: Displays favorites from any university
-- Unfavorite Capability: Remove faculty from favorites list
-- Real-time Updates: Syncs with other widgets
-- Persistent Storage: Database-backed favorite system
-- Yellow Stars: Consistent favorite star styling across all widgets
-
-## Reusable Components
-
-### Faculty Card Component (`faculty_card.py`)
+#### Faculty Card Component (`faculty_card.py`)
+![image of faculty card](<assets/faculty_card.png>)
 **Purpose**: Standardized faculty information display across widgets
 
 **Key Features**:
-- Modular Design: Configurable for different use cases
-- Widget-specific IDs: Unique button IDs to prevent conflicts
-- Conditional Display: Shows/hides fields based on data availability
-- Flexible Styling: Customizable appearance
-- Favorite Integration: Built-in yellow star button functionality
-- Ranking Support: Optional rank badge for collaboration networks
-- Photo Integration: Responsive faculty photo display
-- Cross-Database Compatibility: Handles data from MySQL, Neo4j, and MongoDB
+- Modular Design
+  - Configurable styling for different use cases from different widgets
+  - Displays the basic information fo a faculty including name, picture, position, school, research interest, contact information, etc.
+  - Optional display of ranks
+- Favorite feature
+  - Displays a yellow button filled or empty to indicate the favorite status
+  - Uses faculty id and widget id to construct component ids to sync the favorite status across different widgets while preventing conflicts
+
+
+## Implementation
+
 
 ## Database Integration
-
 ### MySQL Database
 - Faculty and university information
 - Publication data and trends
@@ -217,7 +226,7 @@ View a list of your favorite faculty profiles. Click ★ to remove a faculty to 
 - Faculty ID conversion (f12 → 12) for cross-database compatibility
 - Institute affiliation data for collaboration context
 
-## Database Techniques Used
+## Database Techniques
 
 **Techniques Implemented:**
 - Indexing
