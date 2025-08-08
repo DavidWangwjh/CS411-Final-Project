@@ -353,10 +353,10 @@ The **Personal Research Explorer** dashboard is a Python-based web application b
 In widget 2 - Collaboration Network, when the user selects a professor, the app queries Neo4j to find their top 10 collaborators. Then for each collaborator, the app uses the faculty's id to query MySQL to fetch their favorite status, and displays all this information in a unified list of faculty cards.
 
 #### Why?
-I wanted to take advantage of Neo4j for its capability of querying complex relationships, which is suitable for widget 2 since we're looking for professors that have published the same publication. However, the favorite status data is only stored in MySQL's faculty table. Therefore, we need to do an extra query to MySQL for each collaborator after fetching them from Neo4j database.
+I wanted to take advantage of Neo4j for its capability of querying complex relationships, which is suitable for widget 2 since we're looking for professors that have published the same publication. However, the favorite status data is only stored in MySQL's faculty table. Therefore, we need to do an extra query to MySQL for each collaborator after fetching them from the Neo4j database.
 
 #### How is it non-straightforward?
-The issue that I encountered was Neo4j and MySQL use different ID formats. Neo4j nodes use string-prefixed IDs (e.g. "f12"), whereas the MySQL faculty table uses plain integer keys (e.g. 12). To join these datasets, the application must strip the Neo4j prefix and cast the remainder to an integer before issuing the MySQL lookup. This extra conversion step adds a small amount of logic and error-handling complexity to keep the two systems in sync.
+The issue that I encountered was that Neo4j and MySQL use different ID formats. Neo4j nodes use string-prefixed IDs (e.g. "f12"), whereas the MySQL faculty table uses plain integer keys (e.g. 12). To join these datasets, the application must strip the Neo4j prefix and cast the remainder to an integer before issuing the MySQL lookup. This extra conversion step adds a small amount of logic and error-handling complexity to keep the two systems in sync.
 
 #### Code snippet
 ```
