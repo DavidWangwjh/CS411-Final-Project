@@ -20,7 +20,7 @@ def create_faculty_card(faculty, custom_styles=None, rank=None, widget=None):
         'border': '1px solid #e0e0e0',
         'boxShadow': '0 2px 4px rgba(0,0,0,0.1)',
         'textAlign': 'center',
-        'position': 'relative'  # Enable absolute positioning
+        'position': 'relative'
     }
     
     # Merge custom styles with defaults

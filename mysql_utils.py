@@ -366,7 +366,7 @@ def get_all_favorite_faculty():
         
         query = """
         SELECT f.id, f.name, f.position, f.research_interest, f.email, f.phone, 
-               f.photo_url, f.favorite, u.name as university_name
+               f.photo_url, f.favorite, u.name as institute_name
         FROM faculty f
         JOIN university u ON f.university_id = u.id
         WHERE f.favorite = TRUE
@@ -390,13 +390,13 @@ def create_mysql_indexes():
         conn = get_connection()
         cursor = conn.cursor()
 
-        # List of critical indexes to create (top 5 most necessary)
+        # List of indexes to create
         indexes = [
-            ("idx_faculty_university_id", "faculty", "university_id"),
-            ("idx_university_name", "university", "name"),
-            ("idx_faculty_publication_faculty_id", "faculty_publication", "faculty_Id"),
             ("idx_faculty_name", "faculty", "name"),
-            ("idx_faculty_favorite", "faculty", "favorite")
+            ("idx_faculty_university_id", "faculty", "university_id"),
+            ("idx_faculty_favorite", "faculty", "favorite"),
+            ("idx_university_name", "university", "name"),
+            ("idx_faculty_publication_faculty_id", "faculty_publication", "faculty_Id")
         ]
 
         created_count = 0

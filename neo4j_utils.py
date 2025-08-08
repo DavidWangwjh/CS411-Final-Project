@@ -29,6 +29,8 @@ def get_collaboration_network(professor_name, limit=10):
                     collab.name AS faculty_name,
                     collab.position AS faculty_position,
                     collab.photoUrl AS faculty_photo_url,
+                    collab.email AS faculty_email,
+                    collab.phone AS faculty_phone,
                     i.name AS institute_name,
                     COUNT(pub) AS collaboration_count
                 ORDER BY collaboration_count DESC
@@ -42,6 +44,8 @@ def get_collaboration_network(professor_name, limit=10):
                     'faculty_name': record['faculty_name'],
                     'faculty_position': record['faculty_position'],
                     'faculty_photo_url': record['faculty_photo_url'],
+                    'faculty_email': record['faculty_email'],
+                    'faculty_phone': record['faculty_phone'],
                     'institute_name': record['institute_name'],
                     'collaboration_count': record['collaboration_count']
                 })

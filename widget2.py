@@ -81,9 +81,9 @@ def update_collaboration_network(selected_professor, selected_school):
             'id': faculty_id,
             'name': collab['faculty_name'],
             'position': collab.get('faculty_position', ''),
-            'research_interest': '',  # Not available in collaboration data
-            'email': '',  # Not available in collaboration data
-            'phone': '',  # Not available in collaboration data
+            'research_interest': collab.get('research_interest', ''),
+            'email': collab.get('faculty_email', ''),
+            'phone': collab.get('faculty_phone', ''),
             'photo_url': collab.get('faculty_photo_url', ''),
             'collaboration_count': collab['collaboration_count'],
             'institute_name': collab.get('institute_name', ''),

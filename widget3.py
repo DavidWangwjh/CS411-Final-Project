@@ -1,5 +1,5 @@
-from dash import html, dcc, Input, Output, callback, State, callback_context, no_update, ALL
-from mysql_utils import toggle_faculty_favorite, get_all_favorite_faculty
+from dash import html
+from mysql_utils import get_all_favorite_faculty
 from faculty_card import create_faculty_card
 
 def create_widget3():
